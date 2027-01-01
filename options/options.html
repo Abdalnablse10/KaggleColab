@@ -1,0 +1,249 @@
+<!doctype html>
+<!--
+  Colab Mode for Kaggle
+  Copyright (C) 2026 Colab Mode for Kaggle contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<html lang="en" data-colab-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Colab Mode for Kaggle — Settings</title>
+  <link rel="stylesheet" href="../src/shared/tokens.css">
+  <link rel="stylesheet" href="../src/shared/ui.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body class="cm-options-body">
+  <div class="cm-opts">
+    <header class="cm-opts-header">
+      <span class="cm-logo cm-opts-logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="44" height="44" focusable="false">
+          <defs>
+            <linearGradient id="cm-opt-logo-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#1a73e8"/>
+              <stop offset="1" stop-color="#f9ab00"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="28" height="28" rx="9" fill="url(#cm-opt-logo-grad)"/>
+          <path d="M21.4 11.2a7 7 0 1 0 0 9.6" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="21.8" cy="16" r="1.9" fill="#ffffff"/>
+        </svg>
+      </span>
+      <div class="cm-opts-heading">
+        <h1 class="cm-opts-title">Colab Mode for Kaggle</h1>
+        <p class="cm-opts-subtitle">Settings apply to every Kaggle Notebook you open and sync with your Chromium profile.</p>
+      </div>
+      <span class="cm-opts-saved" id="opt-saved" role="status" aria-live="polite">Changes save automatically</span>
+    </header>
+
+    <div class="cm-opts-grid">
+      <div class="cm-opts-col">
+        <section class="cm-card" aria-labelledby="opt-general-title">
+          <div class="cm-card-header">
+            <h2 class="cm-card-title" id="opt-general-title">General</h2>
+            <p class="cm-card-desc">Turn the whole compatibility layer on or off. When off, Kaggle Notebooks look and behave exactly as before.</p>
+          </div>
+          <div class="cm-card-body">
+            <div class="cm-row">
+              <div class="cm-row-text">
+                <span class="cm-row-title">Enable Colab Mode</span>
+                <span class="cm-row-desc">Colab-style header, runtime controls, cell tools and shortcuts</span>
+              </div>
+              <label class="cm-switch">
+                <input type="checkbox" id="opt-enabled" aria-label="Enable Colab Mode">
+                <span class="cm-switch-track" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="cm-card" aria-labelledby="opt-appearance-title">
+          <div class="cm-card-header">
+            <h2 class="cm-card-title" id="opt-appearance-title">Appearance</h2>
+            <p class="cm-card-desc">Match Colab’s light and dark look, adjust the notebook font size and tighten cell spacing.</p>
+          </div>
+          <div class="cm-card-body">
+            <div class="cm-field">
+              <span class="cm-field-label" id="opt-theme-label">Theme</span>
+              <div class="cm-segmented" role="radiogroup" aria-labelledby="opt-theme-label">
+                <button type="button" role="radio" aria-checked="false" data-theme-option="system">System</button>
+                <button type="button" role="radio" aria-checked="false" data-theme-option="light">Light</button>
+                <button type="button" role="radio" aria-checked="false" data-theme-option="dark">Dark</button>
+              </div>
+              <p class="cm-note">System follows your operating system’s light or dark preference.</p>
+            </div>
+
+            <div class="cm-field">
+              <label class="cm-field-label" for="opt-font-size">
+                <span>Notebook font size</span>
+                <span class="cm-field-value" id="opt-font-size-value">14px</span>
+              </label>
+              <input type="range" class="cm-range" id="opt-font-size" min="11" max="18" step="1" value="14" aria-label="Notebook font size">
+              <p class="cm-note">Changes the code, Markdown and output text size inside the notebook editor.</p>
+            </div>
+
+            <div class="cm-row">
+              <div class="cm-row-text">
+                <span class="cm-row-title">Compact cells</span>
+                <span class="cm-row-desc">Reduce padding, gutters and gaps between cells</span>
+              </div>
+              <label class="cm-switch">
+                <input type="checkbox" id="opt-compact" aria-label="Compact cells">
+                <span class="cm-switch-track" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="cm-card" aria-labelledby="opt-layout-title">
+          <div class="cm-card-header">
+            <h2 class="cm-card-title" id="opt-layout-title">Notebook layout</h2>
+            <p class="cm-card-desc">Choose which Colab-style tools surround the notebook cells.</p>
+          </div>
+          <div class="cm-card-body">
+            <div class="cm-row">
+              <div class="cm-row-text">
+                <span class="cm-row-title">Table of contents</span>
+                <span class="cm-row-desc">Sidebar listing Markdown headings; toggle any time from the header</span>
+              </div>
+              <label class="cm-switch">
+                <input type="checkbox" id="opt-toc-open" aria-label="Show table of contents">
+                <span class="cm-switch-track" aria-hidden="true"></span>
+              </label>
+            </div>
+            <div class="cm-row-divider" role="presentation"></div>
+            <div class="cm-row">
+              <div class="cm-row-text">
+                <span class="cm-row-title">Line numbers</span>
+                <span class="cm-row-desc">Number lines in code cells</span>
+              </div>
+              <label class="cm-switch">
+                <input type="checkbox" id="opt-line-numbers" aria-label="Show line numbers">
+                <span class="cm-switch-track" aria-hidden="true"></span>
+              </label>
+            </div>
+            <div class="cm-row-divider" role="presentation"></div>
+            <div class="cm-row">
+              <div class="cm-row-text">
+                <span class="cm-row-title">Run buttons</span>
+                <span class="cm-row-desc">Play button beside each cell, turning into stop while it runs</span>
+              </div>
+              <label class="cm-switch">
+                <input type="checkbox" id="opt-run-buttons" aria-label="Show run buttons">
+                <span class="cm-switch-track" aria-hidden="true"></span>
+              </label>
+            </div>
+            <div class="cm-row-divider" role="presentation"></div>
+            <div class="cm-row">
+              <div class="cm-row-text">
+                <span class="cm-row-title">Cell toolbar</span>
+                <span class="cm-row-desc">Add above/below, move, change type, copy and delete controls</span>
+              </div>
+              <label class="cm-switch">
+                <input type="checkbox" id="opt-toolbar" aria-label="Show cell toolbar">
+                <span class="cm-switch-track" aria-hidden="true"></span>
+              </label>
+            </div>
+            <div class="cm-row-divider" role="presentation"></div>
+            <div class="cm-row">
+              <div class="cm-row-text">
+                <span class="cm-row-title">Add-cell bar</span>
+                <span class="cm-row-desc">+ Code and + Text buttons at the end of the notebook</span>
+              </div>
+              <label class="cm-switch">
+                <input type="checkbox" id="opt-add-bar" aria-label="Show add-cell bar">
+                <span class="cm-switch-track" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="cm-opts-col">
+        <section class="cm-card" aria-labelledby="opt-tools-title">
+          <div class="cm-card-header">
+            <h2 class="cm-card-title" id="opt-tools-title">Shortcuts &amp; palette</h2>
+            <p class="cm-card-desc">Control the keyboard-first workflow that mirrors Google Colab.</p>
+          </div>
+          <div class="cm-card-body">
+            <div class="cm-row">
+              <div class="cm-row-text">
+                <span class="cm-row-title">Command palette</span>
+                <span class="cm-row-desc">Search every action with Ctrl/Cmd+Shift+P</span>
+              </div>
+              <label class="cm-switch">
+                <input type="checkbox" id="opt-palette" aria-label="Enable the command palette">
+                <span class="cm-switch-track" aria-hidden="true"></span>
+              </label>
+            </div>
+            <div class="cm-row-divider" role="presentation"></div>
+            <div class="cm-row">
+              <div class="cm-row-text">
+                <span class="cm-row-title">Colab shortcuts</span>
+                <span class="cm-row-desc">Run cell, run all, save and command-mode cell actions</span>
+              </div>
+              <label class="cm-switch">
+                <input type="checkbox" id="opt-shortcuts" aria-label="Enable Colab keyboard shortcuts">
+                <span class="cm-switch-track" aria-hidden="true"></span>
+              </label>
+            </div>
+            <p class="cm-note">Also controls the Colab Mode command-mode keys L (line numbers) and H (shortcut reference). JupyterLab’s own editing shortcuts, such as A/B, D D, M/Y, C/X/V and Z, keep working as usual.</p>
+          </div>
+        </section>
+
+        <section class="cm-card" aria-labelledby="opt-css-title">
+          <div class="cm-card-header">
+            <h2 class="cm-card-title" id="opt-css-title">Custom CSS</h2>
+            <p class="cm-card-desc">Extra CSS injected inside the notebook editor only. Use the <code>--cm-*</code> variables to follow the active theme.</p>
+          </div>
+          <div class="cm-card-body">
+            <label class="cm-field" for="opt-custom-css">
+              <span class="cm-field-label">
+                <span>Custom stylesheet</span>
+                <span class="cm-field-value" id="opt-css-count">0 / 6000</span>
+              </span>
+              <textarea class="cm-textarea" id="opt-custom-css" maxlength="6000" spellcheck="false" autocomplete="off" placeholder="/* Example: rounded cells with a blue outline */&#10;html[data-colab-mode=&quot;jupyter&quot;] .jp-Notebook .jp-Cell::before {&#10;  border-radius: 14px !important;&#10;  border-color: var(--cm-blue) !important;&#10;}"></textarea>
+            </label>
+            <div class="cm-css-tools">
+              <span class="cm-note">Saved automatically, up to 6,000 characters. Use <code>!important</code> with a notebook selector to override built-in styles.</span>
+              <button type="button" class="cm-btn cm-btn-sm" id="opt-css-reset">Clear CSS</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="cm-card cm-opts-full" aria-labelledby="opt-keys-title">
+      <div class="cm-card-header">
+        <h2 class="cm-card-title" id="opt-keys-title">Keyboard shortcuts</h2>
+        <p class="cm-card-desc">The Colab shortcuts added by the extension. JupyterLab’s own editing keys keep working alongside them.</p>
+      </div>
+      <div class="cm-card-body">
+        <div class="cm-shortcuts" id="opt-shortcuts"></div>
+      </div>
+    </section>
+
+    <section class="cm-card cm-opts-full" aria-labelledby="opt-reset-title">
+      <div class="cm-card-body">
+        <div class="cm-danger-zone">
+          <div class="cm-row-text">
+            <h2 class="cm-card-title" id="opt-reset-title">Reset everything</h2>
+            <span class="cm-row-desc">Restore every setting, including the theme, font size and custom CSS, to its default.</span>
+          </div>
+          <button type="button" class="cm-btn cm-btn-danger" id="opt-reset-all">Reset all settings</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="cm-opts-footer">
+      <p><span id="opt-version">Colab Mode for Kaggle</span> · Your notebook still runs on Kaggle’s own JupyterLab runtime.</p>
+      <p>Free software licensed under the GNU General Public License, version 3 or later (GPL-3.0-or-later).</p>
+      <p>Not affiliated with, endorsed by, or sponsored by Google or Kaggle. Google Colab and Kaggle are trademarks of their respective owners.</p>
+    </footer>
+  </div>
+
+  <script src="../src/shared/constants.js" defer></script>
+  <script src="../src/shared/utils.js" defer></script>
+  <script src="options.js" defer></script>
+</body>
+</html>

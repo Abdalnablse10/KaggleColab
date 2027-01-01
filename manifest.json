@@ -1,0 +1,97 @@
+{
+  "manifest_version": 3,
+  "name": "Colab Mode for Kaggle",
+  "short_name": "Colab Mode",
+  "version": "1.0.0",
+  "description": "A compatibility layer that makes Kaggle Notebooks look and behave like Google Colab: Colab-style header, runtime controls, cell tools, shortcuts, command palette and table of contents.",
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Colab Mode for Kaggle",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "permissions": [
+    "storage",
+    "activeTab",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "https://www.kaggle.com/*",
+    "https://kaggle.com/*",
+    "https://*.jupyter-proxy.kaggle.net/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.kaggle.com/*",
+        "https://kaggle.com/*"
+      ],
+      "js": [
+        "src/shared/constants.js",
+        "src/shared/utils.js",
+        "src/outer/outer.js"
+      ],
+      "css": [
+        "src/shared/tokens.css",
+        "src/outer/outer.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://*.jupyter-proxy.kaggle.net/*"
+      ],
+      "js": [
+        "src/shared/constants.js",
+        "src/shared/utils.js",
+        "src/jupyter/jupyter.js"
+      ],
+      "css": [
+        "src/shared/tokens.css",
+        "src/jupyter/jupyter.css"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://*.jupyter-proxy.kaggle.net/*"
+      ],
+      "js": [
+        "src/page/jupyter-bridge.js"
+      ],
+      "world": "MAIN",
+      "all_frames": true,
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "options/options.html"
+      ],
+      "matches": [
+        "https://www.kaggle.com/*",
+        "https://kaggle.com/*"
+      ]
+    }
+  ]
+}

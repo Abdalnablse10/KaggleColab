@@ -1,0 +1,2032 @@
+/*
+ * Colab Mode for Kaggle — outer page styles.
+ *
+ * Copyright (C) 2026 Colab Mode for Kaggle contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/* ==================================================================== *
+ * 1. Kaggle layout rewrite (only while data-colab-layout="on")
+ * ==================================================================== */
+
+html[data-colab-mode="outer"]:not([data-colab-layout="on"]) body {
+  padding-top: var(--cm-header-h) !important;
+}
+
+html[data-colab-layout="on"] {
+  overflow: hidden !important;
+  height: 100% !important;
+  background: var(--cm-page-bg) !important;
+}
+
+html[data-colab-layout="on"] body {
+  overflow: hidden !important;
+  margin: 0 !important;
+  height: 100% !important;
+  background: var(--cm-page-bg) !important;
+}
+
+html[data-colab-layout="on"] [data-colab-hidden="1"] {
+  display: none !important;
+}
+
+/* Ancestors between the card and the editor grid, plus wrappers inside the
+ * editor slot down to the iframe, stretch to fill their parent. Offsets and
+ * box decorations from Kaggle's stylesheet must be neutralised so the grid
+ * and iframe line up exactly with the Colab card. */
+html[data-colab-layout="on"] [data-colab-shell="fill"] {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  flex: 1 1 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  left: 0 !important;
+  top: 0 !important;
+  right: auto !important;
+  bottom: auto !important;
+}
+
+/* The rewritten Kaggle grid: one column, optional banner row, then editor. */
+html[data-colab-layout="on"] [data-colab-shell="grid"] {
+  box-sizing: border-box !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+  grid-template-areas: "editor" !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  flex: 1 1 auto !important;
+  overflow: hidden !important;
+  position: relative !important;
+  background: transparent !important;
+}
+
+html[data-colab-layout="on"] [data-colab-shell="grid"][data-colab-banner="1"] {
+  grid-template-rows: auto minmax(0, 1fr) !important;
+  grid-template-areas: "banner" "editor" !important;
+}
+
+html[data-colab-layout="on"] [data-colab-shell="grid"] > [data-colab-area="editor"] {
+  grid-area: editor !important;
+  display: flex !important;
+  flex-direction: column !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  background: var(--cm-card-bg) !important;
+}
+
+html[data-colab-layout="on"] [data-colab-shell="grid"] > [data-colab-area="banner"] {
+  grid-area: banner !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-height: 38vh !important;
+  min-width: 0 !important;
+  overflow: auto !important;
+  position: relative !important;
+  z-index: 3 !important;
+}
+
+html[data-colab-layout="on"] [data-colab-shell="grid"] > [data-colab-area="banner"]:empty {
+  display: none !important;
+}
+
+html[data-colab-layout="on"] [data-colab-frame="1"] {
+  box-sizing: border-box !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  flex: 1 1 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: var(--cm-card-bg) !important;
+  color-scheme: normal !important;
+}
+
+/* The notebook card: matches Colab's rounded editor surface. In grid mode it
+ * is the topmost ancestor tagged data-colab-card="1"; in fallback mode the
+ * iframe itself is the card. */
+html[data-colab-layout="on"] [data-colab-card="1"] {
+  box-sizing: border-box !important;
+  position: fixed !important;
+  top: var(--cm-card-top) !important;
+  left: var(--cm-card-left) !important;
+  right: var(--cm-card-right) !important;
+  bottom: var(--cm-card-bottom) !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  border-radius: 28px !important;
+  background: var(--cm-card-bg) !important;
+  box-shadow: none !important;
+}
+
+html[data-colab-layout="on"] [data-colab-card="1"]:not([data-colab-frame="1"]) {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* Collapsed chrome: notebook card fills the viewport, restore button floats. */
+html[data-colab-chrome="collapsed"][data-colab-layout="on"] [data-colab-card="1"] {
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  border-radius: 0 !important;
+}
+
+html[data-colab-chrome="collapsed"] #colab-mode-root .colab-header,
+html[data-colab-chrome="collapsed"] #colab-mode-root .colab-toolbar,
+html[data-colab-chrome="collapsed"] #colab-mode-root .colab-rail,
+html[data-colab-chrome="collapsed"] #colab-mode-root .colab-files-drawer,
+html[data-colab-chrome="collapsed"] #colab-mode-root .colab-statusbar {
+  display: none !important;
+}
+
+html[data-colab-chrome="collapsed"] #colab-mode-root .colab-restore-chrome {
+  display: inline-flex !important;
+}
+
+/* ==================================================================== *
+ * 2. Our own UI root, header, toolbar, rail and status bar
+ * ==================================================================== */
+
+#colab-mode-root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--cm-z-header);
+  pointer-events: none;
+  font-family: var(--cm-font-sans);
+  font-size: var(--cm-font-size-ui);
+  line-height: 1.35;
+  color: var(--cm-text);
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+#colab-mode-root *,
+#colab-mode-root *::before,
+#colab-mode-root *::after {
+  box-sizing: border-box;
+}
+
+#colab-mode-root [hidden] {
+  display: none !important;
+}
+
+#colab-mode-root button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+}
+
+#colab-mode-root button:focus-visible,
+#colab-mode-root input:focus-visible {
+  outline: 2px solid var(--cm-ring);
+  outline-offset: 2px;
+}
+
+#colab-mode-root .colab-icon {
+  fill: currentColor;
+}
+
+/* ---- Header ---- */
+
+#colab-mode-root .colab-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--cm-header-h);
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  padding: 0;
+  background: var(--cm-header-bg);
+  border: 0;
+  box-shadow: none;
+  pointer-events: auto;
+  user-select: none;
+}
+
+#colab-mode-root .colab-logo {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 52px;
+  margin: 6px 0 0 13px;
+}
+
+#colab-mode-root .colab-logo svg {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+#colab-mode-root .colab-doc-toolbar {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8px 0 0 9px;
+  overflow: hidden;
+}
+
+#colab-mode-root .colab-document-info {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  margin: 0 0 2px;
+}
+
+#colab-mode-root .colab-file-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0 2px 0 4px;
+  color: var(--cm-text);
+}
+
+#colab-mode-root .colab-file-icon svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+#colab-mode-root .colab-title-input {
+  width: 280px;
+  max-width: calc(100% - 24px);
+  min-width: 65px;
+  height: 28px;
+  padding: 0 4px 0 3px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--cm-text);
+  font-family: var(--cm-font-display);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: normal;
+  text-overflow: ellipsis;
+  white-space: pre;
+  user-select: text;
+  outline: none;
+  transition: border-color var(--cm-fast) var(--cm-ease), background var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-title-input:hover:not(:disabled) {
+  border-color: var(--cm-border-strong);
+}
+
+#colab-mode-root .colab-title-input:focus {
+  border-color: var(--cm-blue);
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+}
+
+#colab-mode-root .colab-title-input:disabled {
+  color: var(--cm-text-2);
+  cursor: default;
+  opacity: 0.85;
+}
+
+#colab-mode-root .colab-title-input::placeholder {
+  color: var(--cm-text-3);
+}
+
+#colab-mode-root .colab-menubar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--cm-menubar-h);
+  margin: 0;
+  padding: 0;
+}
+
+#colab-mode-root .colab-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--cm-text);
+  font-family: var(--cm-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  transition: background var(--cm-fast) var(--cm-ease), color var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-menu-btn:hover,
+#colab-mode-root .colab-menu-btn[aria-expanded="true"] {
+  background: var(--colab-highlighted-surface-color);
+  color: var(--cm-text);
+}
+
+#colab-mode-root .colab-header-right {
+  flex: 0 0 auto;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: 16px;
+  padding: 0 8px 0 12px;
+}
+
+#colab-mode-root .colab-icon-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 9999px;
+  color: var(--cm-text-2);
+  transition: background var(--cm-fast) var(--cm-ease), color var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-icon-btn:hover {
+  background: var(--cm-hover);
+  color: var(--cm-text);
+}
+
+#colab-mode-root .colab-icon-btn.is-active {
+  background: var(--cm-selected);
+  color: var(--cm-blue-text);
+}
+
+#colab-mode-root .colab-settings-btn {
+  color: var(--cm-text);
+}
+
+#colab-mode-root .colab-share-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  margin: 0 8px 0 0;
+  padding: 8px 20px 8px 16px;
+  border-radius: 9999px;
+  background: var(--colab-secondary-container-color);
+  color: var(--colab-on-secondary-container-color);
+  font-family: var(--cm-font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  transition: box-shadow var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-share-btn:hover {
+  box-shadow: var(--cm-shadow-1);
+}
+
+#colab-mode-root .colab-share-btn svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+#colab-mode-root .colab-avatar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: transparent;
+}
+
+#colab-mode-root .colab-avatar svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+#colab-mode-root .colab-avatar:hover {
+  box-shadow: 0 0 0 4px var(--cm-hover);
+}
+
+/* ---- Toolbar ---- */
+
+#colab-mode-root .colab-toolbar {
+  position: absolute;
+  top: var(--cm-toolbar-top);
+  left: 12px;
+  right: 12px;
+  height: var(--cm-toolbar-h);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 100px;
+  background: var(--cm-surface-container);
+  color: var(--cm-text);
+  overflow: hidden;
+  pointer-events: auto;
+  user-select: none;
+}
+
+#colab-mode-root .colab-toolbar-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 4px 12px 4px 10px;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--cm-text);
+  font-family: var(--cm-font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  transition: background var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-toolbar-btn:hover {
+  background: var(--cm-hover);
+}
+
+#colab-mode-root .colab-toolbar-btn svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+#colab-mode-root .colab-commands-btn {
+  background: var(--colab-highlighted-surface-color);
+}
+
+#colab-mode-root .colab-commands-btn:hover {
+  background: var(--cm-active);
+}
+
+#colab-mode-root .colab-split {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+}
+
+#colab-mode-root .colab-split .colab-toolbar-btn {
+  padding-right: 4px;
+}
+
+#colab-mode-root .colab-toolbar-caret {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 32px;
+  padding: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--cm-text);
+  transition: background var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-toolbar-caret:hover,
+#colab-mode-root .colab-toolbar-caret[aria-expanded="true"] {
+  background: var(--cm-hover);
+}
+
+#colab-mode-root .colab-toolbar-caret svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+#colab-mode-root .colab-toolbar-sep {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--colab-border-color);
+  opacity: 0.7;
+}
+
+#colab-mode-root .colab-toolbar-spacer {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#colab-mode-root .colab-collapse-btn {
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+  color: var(--cm-text);
+}
+
+/* Memory meter (kept in the toolbar, hidden unless available) */
+#colab-mode-root .colab-meter {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  margin-right: 2px;
+  border-radius: 9999px;
+  background: var(--cm-hover);
+  color: var(--cm-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+#colab-mode-root .colab-meter svg {
+  fill: currentColor;
+  opacity: 0.85;
+}
+
+#colab-mode-root .colab-meter-text {
+  font-variant-numeric: tabular-nums;
+}
+
+#colab-mode-root .colab-meter-bar {
+  display: block;
+  width: 42px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--cm-border);
+  overflow: hidden;
+}
+
+#colab-mode-root .colab-meter-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 9999px;
+  background: var(--cm-green-bright);
+  transition: width var(--cm-med) var(--cm-ease), background var(--cm-med) var(--cm-ease);
+}
+
+#colab-mode-root .colab-meter[data-level="mid"] .colab-meter-fill {
+  background: var(--cm-accent);
+}
+
+#colab-mode-root .colab-meter[data-level="high"] .colab-meter-fill {
+  background: var(--cm-red);
+}
+
+/* Runtime pill: text-style Connect / runtime status button in the toolbar */
+#colab-mode-root .colab-runtime-pill {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 4px 6px 4px 12px;
+  margin: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--cm-text);
+  font-family: var(--cm-font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  transition: background var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-runtime-pill:hover,
+#colab-mode-root .colab-runtime-pill[aria-expanded="true"] {
+  background: var(--cm-hover);
+}
+
+#colab-mode-root .colab-runtime-indicator {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+#colab-mode-root .colab-runtime-label {
+  display: inline-block;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#colab-mode-root .colab-runtime-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  opacity: 0.9;
+}
+
+#colab-mode-root .colab-runtime-chevron svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+#colab-mode-root .colab-runtime-pill[data-queued="1"] .colab-runtime-label::after {
+  content: " •";
+  color: var(--cm-accent-strong);
+}
+
+/* ---- Left rail ---- */
+
+#colab-mode-root .colab-rail {
+  position: absolute;
+  top: var(--cm-rail-top);
+  left: 12px;
+  width: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 24px;
+  background: var(--cm-surface-container);
+  pointer-events: auto;
+  user-select: none;
+}
+
+#colab-mode-root .colab-rail-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--cm-text-2);
+  transition: background var(--cm-fast) var(--cm-ease), color var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-rail-btn:hover {
+  background: var(--cm-hover);
+  color: var(--cm-text);
+}
+
+#colab-mode-root .colab-rail-btn.is-active {
+  background: var(--cm-selected);
+  color: var(--cm-blue-text);
+}
+
+#colab-mode-root .colab-rail-btn svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+/* ---- Status bar ---- */
+
+#colab-mode-root .colab-statusbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--cm-status-h);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 20px;
+  background: var(--cm-surface-container);
+  color: var(--cm-text);
+  pointer-events: auto;
+  user-select: none;
+}
+
+#colab-mode-root .colab-status-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+}
+
+#colab-mode-root .colab-status-right {
+  justify-self: end;
+}
+
+#colab-mode-root .colab-status-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 4px 12px 4px 8px;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--cm-text);
+  font-family: var(--cm-font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  transition: background var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-status-btn:hover {
+  background: var(--cm-hover);
+}
+
+#colab-mode-root .colab-status-btn svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+#colab-mode-root .colab-gemini-btn {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #5a9cff 0%, #1a73e8 55%, #7c4dff 100%);
+  color: #0b1f33;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: box-shadow var(--cm-fast) var(--cm-ease), transform var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-gemini-btn:hover {
+  box-shadow: 0 2px 6px rgba(26, 115, 232, 0.45);
+  transform: scale(1.04);
+}
+
+#colab-mode-root .colab-gemini-btn svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* Floating restore button when chrome is collapsed */
+#colab-mode-root .colab-restore-chrome {
+  display: none;
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 9999px;
+  background: var(--cm-surface-container);
+  color: var(--cm-text);
+  box-shadow: var(--cm-shadow-2);
+  pointer-events: auto;
+  z-index: 5;
+}
+
+#colab-mode-root .colab-restore-chrome:hover {
+  background: var(--cm-surface-3);
+}
+
+#colab-mode-root .colab-restore-chrome svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+/* ==================================================================== *
+ * 2b. Files drawer (/kaggle/working)
+ * ==================================================================== */
+
+#colab-mode-root .colab-files-drawer {
+  position: absolute;
+  top: var(--cm-rail-top);
+  right: 12px;
+  bottom: calc(var(--cm-status-h) + 8px);
+  width: min(320px, calc(100vw - 92px));
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--cm-elevated);
+  color: var(--cm-text);
+  border: 1px solid var(--cm-border-soft);
+  border-radius: var(--cm-radius-lg);
+  box-shadow: var(--cm-shadow-2);
+  pointer-events: auto;
+  font-family: var(--cm-font-sans);
+  font-size: 13px;
+  animation: colab-mode-fade-in var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-files-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 12px 8px 4px 16px;
+}
+
+#colab-mode-root .colab-files-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#colab-mode-root .colab-files-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--cm-font-display);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--cm-text);
+}
+
+#colab-mode-root .colab-files-actions {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+#colab-mode-root .colab-files-icon-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--cm-text-2);
+  transition: background var(--cm-fast) var(--cm-ease), color var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-files-icon-btn:hover {
+  background: var(--cm-hover);
+  color: var(--cm-text);
+}
+
+#colab-mode-root .colab-files-icon-btn svg {
+  display: block;
+  fill: currentColor;
+}
+
+#colab-mode-root .colab-files-nav {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 12px 8px 10px;
+  border-bottom: 1px solid var(--cm-divider);
+}
+
+#colab-mode-root .colab-files-up {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--cm-text-2);
+  transition: background var(--cm-fast) var(--cm-ease), color var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-files-up:hover:not(:disabled) {
+  background: var(--cm-hover);
+  color: var(--cm-text);
+}
+
+#colab-mode-root .colab-files-up:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+#colab-mode-root .colab-files-up svg {
+  display: block;
+  fill: currentColor;
+}
+
+#colab-mode-root .colab-files-breadcrumb {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+#colab-mode-root .colab-files-breadcrumb::-webkit-scrollbar {
+  display: none;
+}
+
+#colab-mode-root .colab-files-crumb {
+  flex: 0 0 auto;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 6px;
+  border-radius: 4px;
+  color: var(--cm-text-2);
+  font-family: var(--cm-font-sans);
+  font-size: 12.5px;
+  line-height: 20px;
+  transition: background var(--cm-fast) var(--cm-ease), color var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-files-crumb:hover {
+  background: var(--cm-hover);
+  color: var(--cm-text);
+}
+
+#colab-mode-root .colab-files-crumb.is-current {
+  color: var(--cm-text);
+  font-weight: 500;
+}
+
+#colab-mode-root .colab-files-crumb-sep {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  color: var(--cm-text-3);
+}
+
+#colab-mode-root .colab-files-crumb-sep svg {
+  display: block;
+  fill: currentColor;
+}
+
+#colab-mode-root .colab-files-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cm-scrollbar) transparent;
+}
+
+#colab-mode-root .colab-files-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 140px;
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--cm-text-2);
+  font-family: var(--cm-font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+#colab-mode-root .colab-files-state-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cm-text-3);
+}
+
+#colab-mode-root .colab-files-state-icon svg {
+  display: block;
+  fill: currentColor;
+}
+
+#colab-mode-root .colab-files-loading {
+  flex-direction: row;
+  min-height: 120px;
+}
+
+#colab-mode-root .colab-files-error .colab-files-state-text {
+  max-width: 240px;
+  overflow-wrap: anywhere;
+}
+
+#colab-mode-root .colab-files-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--cm-blue-soft);
+  color: var(--cm-blue-text);
+  font-family: var(--cm-font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-files-retry:hover {
+  background: var(--cm-selected);
+}
+
+#colab-mode-root .colab-files-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+#colab-mode-root .colab-files-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: var(--cm-radius-sm);
+  color: var(--cm-text);
+}
+
+#colab-mode-root .colab-files-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: var(--cm-radius-sm);
+  color: var(--cm-text);
+  text-align: left;
+  transition: background var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-files-main:hover {
+  background: var(--cm-hover);
+}
+
+#colab-mode-root .colab-files-entry-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--cm-text-2);
+}
+
+#colab-mode-root .colab-files-entry-icon svg {
+  display: block;
+  fill: currentColor;
+}
+
+#colab-mode-root .colab-files-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--cm-font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--cm-text);
+}
+
+#colab-mode-root .colab-files-chevron {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  color: var(--cm-text-3);
+}
+
+#colab-mode-root .colab-files-chevron svg {
+  display: block;
+  fill: currentColor;
+}
+
+#colab-mode-root .colab-files-row-file {
+  padding: 2px 4px 2px 8px;
+}
+
+#colab-mode-root .colab-files-entry-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+#colab-mode-root .colab-files-row-file .colab-files-entry-meta .colab-files-name {
+  flex: none;
+}
+
+#colab-mode-root .colab-files-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--cm-font-sans);
+  font-size: 11.5px;
+  line-height: 16px;
+  color: var(--cm-text-3);
+}
+
+#colab-mode-root .colab-files-download {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--cm-text-2);
+  transition: background var(--cm-fast) var(--cm-ease), color var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-files-download:hover:not(:disabled) {
+  background: var(--cm-hover);
+  color: var(--cm-blue-text);
+}
+
+#colab-mode-root .colab-files-download:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+#colab-mode-root .colab-files-download svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+#colab-mode-root .colab-files-spinner {
+  flex: 0 0 auto;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 2px solid var(--cm-border);
+  border-top-color: var(--cm-blue);
+  border-radius: 50%;
+  animation: colab-mode-spin 700ms linear infinite;
+}
+
+@keyframes colab-mode-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ==================================================================== *
+ * 3. Menus
+ * ==================================================================== */
+
+#colab-mode-root .colab-menu-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+#colab-mode-root .colab-menu-backdrop {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+
+#colab-mode-root .colab-menu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  min-width: 236px;
+  max-width: 340px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 6px;
+  background: var(--cm-elevated);
+  color: var(--cm-text);
+  border: 1px solid var(--cm-border-soft);
+  border-radius: var(--cm-radius-md);
+  box-shadow: var(--cm-shadow-3);
+  pointer-events: auto;
+  font-family: var(--cm-font-sans);
+  font-size: 13px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cm-scrollbar) transparent;
+  animation: colab-mode-menu-in var(--cm-fast) var(--cm-ease);
+  transform-origin: top left;
+}
+
+#colab-mode-root .colab-menu-heading {
+  padding: 6px 10px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--cm-divider);
+}
+
+#colab-mode-root .colab-menu-heading-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cm-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#colab-mode-root .colab-menu-heading-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--cm-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#colab-mode-root .colab-menu-sep {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--cm-divider);
+}
+
+#colab-mode-root .colab-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 10px;
+  border-radius: var(--cm-radius-sm);
+  color: var(--cm-text);
+  font-family: var(--cm-font-sans);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: left;
+  white-space: nowrap;
+  transition: background var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-menu-item:hover:not([disabled]),
+#colab-mode-root .colab-menu-item:focus-visible:not([disabled]) {
+  background: var(--cm-hover);
+  outline: none;
+}
+
+#colab-mode-root .colab-menu-item:active:not([disabled]) {
+  background: var(--cm-active);
+}
+
+#colab-mode-root .colab-menu-item[disabled] {
+  opacity: 0.42;
+  cursor: default;
+  pointer-events: none;
+}
+
+#colab-mode-root .colab-menu-item-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--cm-text-2);
+}
+
+#colab-mode-root .colab-menu-item-icon svg {
+  fill: currentColor;
+}
+
+#colab-mode-root .colab-menu-item-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#colab-mode-root .colab-menu-item-shortcut {
+  flex: 0 0 auto;
+  margin-left: 18px;
+  color: var(--cm-text-3);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+#colab-mode-root .colab-menu-item-danger {
+  color: var(--cm-red-text);
+}
+
+#colab-mode-root .colab-menu-item-danger .colab-menu-item-icon {
+  color: var(--cm-red-text);
+}
+
+/* ==================================================================== *
+ * 4. Overlays: palette, shortcuts, about, confirm
+ * ==================================================================== */
+
+#colab-mode-root .colab-overlay-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#colab-mode-root .colab-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  background: var(--cm-backdrop);
+  pointer-events: auto;
+  animation: colab-mode-fade-in var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-overlay-center {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+#colab-mode-root .colab-overlay-top {
+  align-items: flex-start;
+  justify-content: center;
+  padding: 11vh 20px 24px;
+}
+
+/* Command palette */
+#colab-mode-root .colab-palette {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: min(560px, 72vh);
+  overflow: hidden;
+  background: var(--cm-elevated);
+  color: var(--cm-text);
+  border: 1px solid var(--cm-border-soft);
+  border-radius: var(--cm-radius-lg);
+  box-shadow: var(--cm-shadow-3);
+  animation: colab-mode-pop-in var(--cm-med) var(--cm-ease);
+}
+
+#colab-mode-root .colab-palette-search {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--cm-divider);
+  color: var(--cm-text-2);
+}
+
+#colab-mode-root .colab-palette-search svg {
+  flex: 0 0 auto;
+  fill: currentColor;
+}
+
+#colab-mode-root .colab-palette-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--cm-text);
+  font-family: var(--cm-font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 30px;
+  user-select: text;
+}
+
+#colab-mode-root .colab-palette-input:focus-visible {
+  outline: none;
+}
+
+#colab-mode-root .colab-palette-input::placeholder {
+  color: var(--cm-text-3);
+}
+
+#colab-mode-root .colab-palette-esc {
+  flex: 0 0 auto;
+}
+
+#colab-mode-root .colab-palette-list {
+  flex: 1 1 auto;
+  min-height: 48px;
+  overflow-y: auto;
+  padding: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cm-scrollbar) transparent;
+}
+
+#colab-mode-root .colab-palette-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px;
+  border-radius: var(--cm-radius-sm);
+  color: var(--cm-text);
+  font-family: var(--cm-font-sans);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: left;
+  white-space: nowrap;
+  transition: background var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-palette-item:hover {
+  background: var(--cm-hover);
+}
+
+#colab-mode-root .colab-palette-item.is-active,
+#colab-mode-root .colab-palette-item.is-active:hover {
+  background: var(--cm-selected);
+}
+
+#colab-mode-root .colab-palette-item-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--cm-text-2);
+}
+
+#colab-mode-root .colab-palette-item-icon svg {
+  fill: currentColor;
+}
+
+#colab-mode-root .colab-palette-item.is-active .colab-palette-item-icon {
+  color: var(--cm-blue-text);
+}
+
+#colab-mode-root .colab-palette-item-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#colab-mode-root .colab-palette-item-hint {
+  flex: 0 0 auto;
+  color: var(--cm-text-3);
+  font-size: 11.5px;
+}
+
+#colab-mode-root .colab-palette-item-kbd {
+  flex: 0 0 auto;
+}
+
+#colab-mode-root .colab-palette-empty {
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--cm-text-2);
+  font-size: 13px;
+}
+
+#colab-mode-root .colab-palette-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--cm-divider);
+  color: var(--cm-text-3);
+  font-size: 11.5px;
+}
+
+#colab-mode-root .colab-palette-hints {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+#colab-mode-root .colab-palette-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#colab-mode-root .colab-palette-count {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Modals */
+#colab-mode-root .colab-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 540px;
+  max-height: calc(100vh - 48px);
+  overflow: hidden;
+  background: var(--cm-elevated);
+  color: var(--cm-text);
+  border: 1px solid var(--cm-border-soft);
+  border-radius: var(--cm-radius-lg);
+  box-shadow: var(--cm-shadow-3);
+  font-family: var(--cm-font-sans);
+  animation: colab-mode-pop-in var(--cm-med) var(--cm-ease);
+}
+
+#colab-mode-root .colab-modal-sm {
+  max-width: 440px;
+}
+
+#colab-mode-root .colab-modal-md {
+  max-width: 560px;
+}
+
+#colab-mode-root .colab-modal-lg {
+  max-width: 880px;
+}
+
+#colab-mode-root .colab-modal-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 10px 20px;
+}
+
+#colab-mode-root .colab-modal-title {
+  margin: 0;
+  font-family: var(--cm-font-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--cm-text);
+}
+
+#colab-mode-root .colab-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 20px 18px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cm-scrollbar) transparent;
+}
+
+#colab-mode-root .colab-modal-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--cm-divider);
+}
+
+#colab-mode-root .colab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid var(--cm-border);
+  border-radius: var(--cm-radius-pill);
+  background: transparent;
+  color: var(--cm-blue-text);
+  font-family: var(--cm-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background var(--cm-fast) var(--cm-ease), border-color var(--cm-fast) var(--cm-ease), box-shadow var(--cm-fast) var(--cm-ease);
+}
+
+#colab-mode-root .colab-btn:hover {
+  background: var(--cm-hover);
+}
+
+#colab-mode-root .colab-btn-primary {
+  background: var(--cm-blue);
+  border-color: transparent;
+  color: var(--cm-text-inverse);
+}
+
+#colab-mode-root .colab-btn-primary:hover {
+  background: var(--cm-blue-hover);
+}
+
+#colab-mode-root .colab-btn-danger {
+  background: var(--cm-red);
+  border-color: transparent;
+  color: var(--cm-text-inverse);
+}
+
+#colab-mode-root .colab-btn-danger:hover {
+  background: var(--cm-red-hover);
+}
+
+#colab-mode-root .colab-confirm-message {
+  margin: 2px 0 0;
+  color: var(--cm-text-2);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+/* About dialog */
+#colab-mode-root .colab-about-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 12px;
+}
+
+#colab-mode-root .colab-logo-lg {
+  width: 48px;
+  height: 48px;
+  margin: 0;
+}
+
+#colab-mode-root .colab-logo-lg svg {
+  width: 48px;
+  height: 48px;
+}
+
+#colab-mode-root .colab-about-name {
+  font-family: var(--cm-font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--cm-text);
+}
+
+#colab-mode-root .colab-about-version {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--cm-text-2);
+}
+
+#colab-mode-root .colab-about-desc {
+  margin: 0 0 10px;
+  color: var(--cm-text-2);
+}
+
+#colab-mode-root .colab-about-list {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  color: var(--cm-text-2);
+}
+
+#colab-mode-root .colab-about-list li {
+  margin-bottom: 4px;
+}
+
+#colab-mode-root .colab-about-license {
+  margin: 0 0 8px;
+  color: var(--cm-text-3);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+#colab-mode-root .colab-about-disclaimer {
+  margin: 0;
+  color: var(--cm-text-3);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+#colab-mode-root .colab-about-footer-note {
+  margin-right: auto;
+  color: var(--cm-text-3);
+  font-size: 12px;
+}
+
+#colab-mode-root .colab-about-footer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Shortcuts sheet */
+#colab-mode-root .colab-shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 28px;
+  padding-top: 6px;
+}
+
+#colab-mode-root .colab-shortcuts-group h3 {
+  margin: 0 0 8px;
+  font-family: var(--cm-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--cm-text-2);
+}
+
+#colab-mode-root .colab-shortcuts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+#colab-mode-root .colab-shortcuts-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--cm-text);
+}
+
+#colab-mode-root .colab-shortcut-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#colab-mode-root .colab-shortcut-keys {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+/* ==================================================================== *
+ * 5. Toasts
+ * ==================================================================== */
+
+#colab-mode-root .colab-outer-toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+#colab-mode-root .colab-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 10px 10px 12px;
+  border: 1px solid var(--cm-border-soft);
+  border-left: 4px solid var(--cm-blue);
+  border-radius: var(--cm-radius-md);
+  background: var(--cm-elevated);
+  color: var(--cm-text);
+  box-shadow: var(--cm-shadow-2);
+  font-family: var(--cm-font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  pointer-events: auto;
+  animation: colab-mode-toast-in var(--cm-med) var(--cm-ease);
+}
+
+#colab-mode-root .colab-toast-success {
+  border-left-color: var(--cm-green-bright);
+}
+
+#colab-mode-root .colab-toast-error {
+  border-left-color: var(--cm-red);
+}
+
+#colab-mode-root .colab-toast-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-top: 1px;
+}
+
+#colab-mode-root .colab-toast-close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--cm-radius-pill);
+  color: var(--cm-text-2);
+}
+
+#colab-mode-root .colab-toast-close:hover {
+  background: var(--cm-hover);
+  color: var(--cm-text);
+}
+
+#colab-mode-root .colab-toast-close svg {
+  fill: currentColor;
+}
+
+#colab-mode-root .colab-toast-out {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity var(--cm-fast) var(--cm-ease), transform var(--cm-fast) var(--cm-ease);
+}
+
+/* ==================================================================== *
+ * 6. Animations
+ * ==================================================================== */
+
+@keyframes colab-mode-pulse {
+  0%, 100% { opacity: 0.95; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.78); }
+}
+
+@keyframes colab-mode-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes colab-mode-pop-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes colab-mode-menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes colab-mode-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==================================================================== *
+ * 7. Responsive
+ * ==================================================================== */
+
+@media (max-width: 1180px) {
+  #colab-mode-root .colab-meter {
+    display: none !important;
+  }
+  #colab-mode-root .colab-title-input {
+    width: 220px;
+  }
+}
+
+@media (max-width: 980px) {
+  #colab-mode-root .colab-title-input {
+    width: 160px;
+  }
+  #colab-mode-root .colab-menu-btn {
+    padding: 2px 4px;
+    font-size: 12.5px;
+  }
+  #colab-mode-root .colab-copy-drive-label,
+  #colab-mode-root .colab-share-label {
+    display: none;
+  }
+}
+
+@media (max-width: 840px) {
+  #colab-mode-root .colab-menubar {
+    display: none;
+  }
+  #colab-mode-root .colab-title-input {
+    flex: 1 1 auto;
+    width: auto;
+    max-width: none;
+  }
+}
+
+@media (max-width: 560px) {
+  #colab-mode-root .colab-document-info {
+    display: none;
+  }
+  #colab-mode-root .colab-header-right {
+    margin-left: auto;
+    padding-left: 0;
+    margin-right: 8px;
+    gap: 6px;
+  }
+  #colab-mode-root .colab-share-btn {
+    padding: 8px;
+  }
+  #colab-mode-root .colab-toolbar {
+    overflow-x: auto;
+  }
+  #colab-mode-root .colab-shortcuts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #colab-mode-root .colab-overlay-center {
+    padding: 12px;
+  }
+  #colab-mode-root .colab-overlay-top {
+    padding: 8vh 12px 16px;
+  }
+}
+
+/* ==================================================================== *
+ * 8. Reduced motion & print
+ * ==================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  #colab-mode-root *,
+  #colab-mode-root *::before,
+  #colab-mode-root *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@media print {
+  #colab-mode-root {
+    display: none !important;
+  }
+  html[data-colab-mode="outer"]:not([data-colab-layout="on"]) body {
+    padding-top: 0 !important;
+  }
+  html[data-colab-layout="on"] body {
+    overflow: visible !important;
+  }
+  html[data-colab-layout="on"] #root {
+    margin-top: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+}

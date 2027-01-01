@@ -1,0 +1,2197 @@
+/*
+ * Colab Mode for Kaggle — JupyterLab / Notebook 7 iframe styles.
+ *
+ * Injected into the cross-origin notebook iframe. Everything is scoped under
+ * html[data-colab-mode="jupyter"], which src/jupyter/jupyter.js sets while the
+ * extension is active, so turning Colab Mode off restores the native UI.
+ *
+ * Layout goal: hide JupyterLab's own toolbars/menus/sidebars/prompts and turn
+ * the windowed notebook into a centred, Colab-style cell list with our own
+ * gutters, cell toolbars, add-cell bar, table of contents and toasts.
+ *
+ * Copyright (C) 2026 Colab Mode for Kaggle contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/* ================================================================== *
+ * 1. Theme variables
+ * ================================================================== */
+
+html[data-colab-mode="jupyter"],
+html[data-colab-mode="jupyter"] body {
+  /* Typography */
+  --jp-ui-font-family: var(--cm-font-sans);
+  --jp-content-font-family: var(--cm-font-sans);
+  --jp-code-font-family-default: var(--cm-font-mono);
+  --jp-code-font-family: var(--cm-font-mono);
+  --jp-code-font-size: var(--colab-font-size, 14px);
+  --jp-code-line-height: 1.55;
+  --jp-code-padding: 4px;
+  --jp-content-font-size1: var(--colab-font-size, 14px);
+  --jp-content-line-height: 1.6;
+  --jp-ui-font-size1: 13px;
+  --jp-border-width: 1px;
+  --jp-border-radius: 6px;
+
+  /* Borders */
+  --jp-border-color0: var(--cm-border-strong);
+  --jp-border-color1: var(--cm-border);
+  --jp-border-color2: var(--cm-border);
+  --jp-border-color3: var(--cm-border-soft);
+
+  /* Surfaces */
+  --jp-layout-color0: var(--cm-surface);
+  --jp-layout-color1: var(--cm-surface);
+  --jp-layout-color2: var(--cm-bg-alt);
+  --jp-layout-color3: var(--cm-surface-2);
+  --jp-layout-color4: var(--cm-surface-3);
+  --jp-inverse-layout-color0: var(--cm-text);
+
+  /* Text */
+  --jp-ui-font-color0: var(--cm-text);
+  --jp-ui-font-color1: var(--cm-text);
+  --jp-ui-font-color2: var(--cm-text-2);
+  --jp-ui-font-color3: var(--cm-text-3);
+  --jp-ui-inverse-font-color0: var(--cm-text-inverse);
+  --jp-ui-inverse-font-color1: var(--cm-text-inverse);
+  --jp-ui-inverse-font-color2: var(--cm-text-inverse);
+  --jp-ui-inverse-font-color3: var(--cm-text-inverse);
+  --jp-content-font-color0: var(--cm-text);
+  --jp-content-font-color1: var(--cm-text);
+  --jp-content-font-color2: var(--cm-text-2);
+  --jp-content-font-color3: var(--cm-text-3);
+  --jp-content-link-color: var(--cm-blue-text);
+  --jp-content-link-hover-color: var(--cm-blue);
+  --jp-content-link-visited-color: var(--cm-purple);
+  --jp-content-heading-line-height: 1.3;
+  --jp-content-heading-margin-top: 1.15em;
+  --jp-content-heading-margin-bottom: 0.55em;
+  --jp-content-heading-font-weight: 600;
+
+  /* Semantic colours */
+  --jp-brand-color0: var(--cm-blue);
+  --jp-brand-color1: var(--cm-blue);
+  --jp-brand-color2: var(--cm-blue);
+  --jp-brand-color3: var(--cm-blue-soft);
+  --jp-brand-color4: var(--cm-blue-soft);
+  --jp-error-color0: var(--cm-red-text);
+  --jp-error-color1: var(--cm-red);
+  --jp-error-color2: var(--cm-red);
+  --jp-error-color3: var(--cm-red-soft);
+  --jp-warn-color0: var(--cm-accent-deep);
+  --jp-warn-color1: var(--cm-accent-strong);
+  --jp-warn-color2: var(--cm-accent);
+  --jp-warn-color3: var(--cm-accent-soft);
+  --jp-success-color0: var(--cm-green-text);
+  --jp-success-color1: var(--cm-green);
+  --jp-success-color2: var(--cm-green);
+  --jp-success-color3: var(--cm-green-soft);
+  --jp-info-color0: var(--cm-blue-text);
+  --jp-info-color1: var(--cm-blue);
+  --jp-info-color2: var(--cm-blue);
+  --jp-info-color3: var(--cm-blue-soft);
+
+  /* Cells */
+  --jp-cell-padding: 0px;
+  --jp-cell-collapser-width: 0px;
+  --jp-cell-editor-background: var(--cm-code-bg);
+  --jp-cell-editor-border-color: var(--cm-code-border);
+  --jp-cell-editor-active-background: var(--cm-code-bg);
+  --jp-cell-editor-active-border-color: var(--cm-blue);
+  --jp-cell-editor-box-shadow: none;
+  --jp-cell-prompt-width: 0px;
+  --jp-cell-prompt-opacity: 0;
+  --jp-notebook-padding: 0px;
+  --jp-notebook-multiselected-color: var(--cm-selected);
+  --jp-notebook-select-background: var(--cm-surface);
+
+  /* Output / rendermime */
+  --jp-rendermime-error-background: transparent;
+  --jp-rendermime-table-row-background: var(--cm-bg-alt);
+  --jp-rendermime-table-row-hover-background: var(--cm-blue-soft);
+  --jp-editor-selected-background: var(--cm-selected);
+  --jp-editor-selected-focused-background: var(--cm-selected);
+  --jp-editor-cursor-color: var(--cm-text);
+  --jp-search-selected-match-background-color: var(--cm-accent-soft);
+  --jp-search-selected-match-color: var(--cm-text);
+  --jp-search-unselected-match-background-color: var(--cm-accent-soft);
+  --jp-search-unselected-match-color: var(--cm-text);
+
+  /* Chrome / widgets (dialogs, menus that we leave native) */
+  --jp-dialog-background: var(--cm-backdrop);
+  --jp-toolbar-background: var(--cm-bg);
+  --jp-input-active-background: var(--cm-surface);
+  --jp-input-hover-background: var(--cm-bg-alt);
+  --jp-input-border-color: var(--cm-border);
+  --jp-input-active-border-color: var(--cm-blue);
+  --jp-input-box-shadow: 0 0 0 1px var(--cm-blue);
+  --jp-elevation-z1: var(--cm-shadow-1);
+  --jp-elevation-z2: var(--cm-shadow-1);
+  --jp-elevation-z4: var(--cm-shadow-2);
+  --jp-elevation-z8: var(--cm-shadow-3);
+  --jp-shadow-umbra-color: rgba(0, 0, 0, 0.18);
+
+  /* Syntax palette — light */
+  --jp-mirror-editor-keyword-color: #9334e6;
+  --jp-mirror-editor-atom-color: #b06000;
+  --jp-mirror-editor-number-color: #b06000;
+  --jp-mirror-editor-def-color: #1967d2;
+  --jp-mirror-editor-variable-color: var(--cm-text);
+  --jp-mirror-editor-variable-2-color: #007b83;
+  --jp-mirror-editor-variable-3-color: #007b83;
+  --jp-mirror-editor-punctuation-color: #5f6368;
+  --jp-mirror-editor-property-color: #1967d2;
+  --jp-mirror-editor-operator-color: #5f6368;
+  --jp-mirror-editor-comment-color: #80868b;
+  --jp-mirror-editor-string-color: #188038;
+  --jp-mirror-editor-string-2-color: #188038;
+  --jp-mirror-editor-meta-color: #5f6368;
+  --jp-mirror-editor-qualifier-color: #5f6368;
+  --jp-mirror-editor-builtin-color: #007b83;
+  --jp-mirror-editor-bracket-color: #5f6368;
+  --jp-mirror-editor-tag-color: #d93025;
+  --jp-mirror-editor-attribute-color: #b06000;
+  --jp-mirror-editor-header-color: #202124;
+  --jp-mirror-editor-quote-color: #188038;
+  --jp-mirror-editor-link-color: #1a73e8;
+  --jp-mirror-editor-error-color: #d93025;
+  --jp-mirror-editor-hr-color: #bdc1c6;
+}
+
+/* Syntax palette — dark */
+html[data-colab-theme="dark"][data-colab-mode="jupyter"],
+html[data-colab-theme="dark"][data-colab-mode="jupyter"] body {
+  --jp-mirror-editor-keyword-color: #c58af9;
+  --jp-mirror-editor-atom-color: #fdd663;
+  --jp-mirror-editor-number-color: #fdd663;
+  --jp-mirror-editor-def-color: #8ab4f8;
+  --jp-mirror-editor-variable-color: var(--cm-text);
+  --jp-mirror-editor-variable-2-color: #78d9ec;
+  --jp-mirror-editor-variable-3-color: #78d9ec;
+  --jp-mirror-editor-punctuation-color: #bdc1c6;
+  --jp-mirror-editor-property-color: #8ab4f8;
+  --jp-mirror-editor-operator-color: #bdc1c6;
+  --jp-mirror-editor-comment-color: #9aa0a6;
+  --jp-mirror-editor-string-color: #81c995;
+  --jp-mirror-editor-string-2-color: #81c995;
+  --jp-mirror-editor-meta-color: #9aa0a6;
+  --jp-mirror-editor-qualifier-color: #9aa0a6;
+  --jp-mirror-editor-builtin-color: #78d9ec;
+  --jp-mirror-editor-bracket-color: #bdc1c6;
+  --jp-mirror-editor-tag-color: #f28b82;
+  --jp-mirror-editor-attribute-color: #fdd663;
+  --jp-mirror-editor-header-color: #e3e3e3;
+  --jp-mirror-editor-quote-color: #81c995;
+  --jp-mirror-editor-link-color: #8ab4f8;
+  --jp-mirror-editor-error-color: #f28b82;
+  --jp-mirror-editor-hr-color: #5f6368;
+}
+
+/* Local layout knobs (overridden by compact mode / narrow screens).
+   Values mirror the measured Colab notebook layout at 1440x900: the card's
+   content column starts 44px in, cells span the remaining 1302px, the code
+   gutter is 40px wide and cells are separated by a 12px add-cell gap. */
+html[data-colab-mode="jupyter"] {
+  --colab-gutter-w: 40px;
+  --colab-cell-gap: 12px;
+  --colab-radius: 8px;
+  --colab-toc-w: 248px;
+  --colab-viewport-top: 29px;
+  --colab-viewport-right: 14px;
+  --colab-viewport-bottom: 150px;
+  --colab-viewport-left: 44px;
+  --colab-editor-pad-y: 10px;
+  --colab-editor-pad-right: 8px;
+  --colab-code-line-height: calc(var(--colab-font-size, 14px) + 5px);
+}
+
+/* ================================================================== *
+ * 2. Reset & full-viewport shell
+ * ================================================================== */
+
+html[data-colab-mode="jupyter"],
+html[data-colab-mode="jupyter"] body {
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+  background: var(--cm-bg) !important;
+}
+
+html[data-colab-mode="jupyter"] body {
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--cm-text);
+  font-family: var(--cm-font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
+}
+
+html[data-colab-mode="jupyter"] #main {
+  position: absolute !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  background: var(--cm-bg) !important;
+}
+
+html[data-colab-mode="jupyter"] #main-split-panel,
+html[data-colab-mode="jupyter"] #jp-main-split-panel {
+  position: absolute !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  background: var(--cm-bg) !important;
+}
+
+/* The anonymous middle panel of the Notebook 7 shell */
+html[data-colab-mode="jupyter"] #main-split-panel > .lm-Panel:not(#jp-left-stack):not(#jp-right-stack) {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  contain: none !important;
+  background: var(--cm-bg) !important;
+}
+
+html[data-colab-mode="jupyter"] #main-panel {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  contain: none !important;
+  background: var(--cm-bg) !important;
+}
+
+/* Hide JupyterLab / Notebook chrome that Colab Mode replaces */
+html[data-colab-mode="jupyter"] #top-panel-wrapper,
+html[data-colab-mode="jupyter"] #menu-panel-wrapper,
+html[data-colab-mode="jupyter"] #spacer-widget-top,
+html[data-colab-mode="jupyter"] #spacer-widget-bottom,
+html[data-colab-mode="jupyter"] #jp-header-panel,
+html[data-colab-mode="jupyter"] #jp-menu-panel,
+html[data-colab-mode="jupyter"] #jp-top-panel,
+html[data-colab-mode="jupyter"] #jp-bottom-panel,
+html[data-colab-mode="jupyter"] #jp-down-stack,
+html[data-colab-mode="jupyter"] #jp-main-statusbar,
+html[data-colab-mode="jupyter"] #jp-left-stack,
+html[data-colab-mode="jupyter"] #jp-right-stack,
+html[data-colab-mode="jupyter"] #jp-title-panel-title,
+html[data-colab-mode="jupyter"] #main-split-panel > .lm-SplitPanel-handle,
+html[data-colab-mode="jupyter"] #jp-main-split-panel > .lm-SplitPanel-handle,
+html[data-colab-mode="jupyter"] #jp-main-dock-panel > .lm-DockPanel-tabBar,
+html[data-colab-mode="jupyter"] .jp-NotebookPanel-toolbar,
+html[data-colab-mode="jupyter"] .jp-NotebookPanel > .jp-Toolbar,
+html[data-colab-mode="jupyter"] .jp-Notebook-footer,
+html[data-colab-mode="jupyter"] .jp-Notebook-ExecutionIndicator,
+html[data-colab-mode="jupyter"] .jp-NotebookCheckpoint,
+html[data-colab-mode="jupyter"] .jp-NotebookKernelLogo,
+html[data-colab-mode="jupyter"] .jp-NotebookKernelStatus,
+html[data-colab-mode="jupyter"] .jp-WindowedPanel-scrollbar,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Notebook-footer,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-cell-toolbar,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell-header,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell-footer {
+  display: none !important;
+}
+
+/* ================================================================== *
+ * 3. Notebook panel / windowed list geometry
+ * ================================================================== */
+
+html[data-colab-mode="jupyter"] #main-panel > .jp-NotebookPanel,
+html[data-colab-mode="jupyter"] .jp-NotebookPanel {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+  contain: none !important;
+  overflow: hidden !important;
+  background: var(--cm-bg) !important;
+  transition: right var(--cm-med) var(--cm-ease);
+}
+
+/* Table of contents open: reserve room on the right.
+   Keep the `#main-panel >` selector so this matches the specificity of the
+   base geometry rule above and wins the `right: 0 !important` declaration. */
+html[data-colab-toc="open"][data-colab-mode="jupyter"] #main-panel > .jp-NotebookPanel,
+html[data-colab-toc="open"][data-colab-mode="jupyter"] .jp-NotebookPanel {
+  right: var(--colab-toc-w) !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-NotebookPanel > .jp-NotebookPanel-notebook {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  contain: none !important;
+  overflow: hidden !important;
+  background: var(--cm-bg) !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook {
+  position: absolute !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  contain: none !important;
+  outline: none !important;
+  overflow: hidden !important;
+  background: var(--cm-bg) !important;
+  color: var(--cm-text);
+  font-family: var(--cm-font-sans);
+}
+
+/* JupyterLab adds contain:strict to every notebook descendant while loading. */
+html[data-colab-mode="jupyter"] .jp-MainAreaWidget-ContainStrict .jp-Notebook,
+html[data-colab-mode="jupyter"] .jp-MainAreaWidget-ContainStrict .jp-Notebook * {
+  contain: none !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook > * {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-WindowedPanel-outer {
+  position: absolute !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  overflow: auto !important;
+  overflow-anchor: none;
+  background: var(--cm-bg) !important;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cm-scrollbar) transparent;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-WindowedPanel-inner {
+  margin-top: 0 !important;
+  background: transparent !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-WindowedPanel-window {
+  background: transparent !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-WindowedPanel-viewport {
+  left: 0 !important;
+  right: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding: var(--colab-viewport-top) var(--colab-viewport-right) var(--colab-viewport-bottom) var(--colab-viewport-left) !important;
+  box-sizing: border-box !important;
+  background: transparent !important;
+}
+
+/* Colab Mode: hide JupyterLab's own virtual scrollbar */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-WindowedPanel-scrollbar,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-WindowedPanel-scrollbar-content {
+  display: none !important;
+}
+
+/* ================================================================== *
+ * 4. Cells — Colab-like cards
+ * ================================================================== */
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell {
+  position: relative !important;
+  display: block !important;
+  padding: 0 0 var(--colab-cell-gap) 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  color: var(--cm-text);
+  transition: opacity var(--cm-fast) var(--cm-ease);
+}
+
+/* Kaggle injects an "Open in Colab" badge markdown cell that real Colab
+   notebooks do not have; hide it so the first visible cell matches Colab. */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-kaggle-badge {
+  display: none !important;
+}
+
+/* Keep JupyterLab's own visibility mechanism and our heading-section
+   collapse working (the cell card rule above sets display:block !important). */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.lm-mod-hidden,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-section-hidden {
+  display: none !important;
+}
+
+/* Card background + border (::before replaces JupyterLab's cell decorations) */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: 0 !important;
+  bottom: var(--colab-cell-gap) !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  border: 1px solid var(--cm-code-border) !important;
+  border-radius: var(--colab-radius) !important;
+  background: var(--cm-card-bg) !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+  transition: border-color var(--cm-fast) var(--cm-ease), box-shadow var(--cm-fast) var(--cm-ease), background-color var(--cm-fast) var(--cm-ease);
+}
+
+/* Running-cell progress bar (::after) */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  left: 12px !important;
+  right: 12px !important;
+  top: auto !important;
+  bottom: calc(var(--colab-cell-gap) + 1px) !important;
+  width: auto !important;
+  height: 2px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 2px;
+  background-color: transparent;
+  background-image: linear-gradient(90deg, transparent 0%, var(--cm-blue) 45%, var(--cm-blue) 55%, transparent 100%);
+  background-size: 45% 100%;
+  background-repeat: no-repeat;
+  background-position: -50% 0;
+  opacity: 0;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell:has(.colab-gutter[data-running="1"])::after {
+  opacity: 1;
+  animation: colab-running-bar 1.3s linear infinite;
+}
+
+@keyframes colab-running-bar {
+  0% { background-position: -50% 0; }
+  100% { background-position: 150% 0; }
+}
+
+/* Hover / active / multi-selected states. Colab outlines the focused cell
+   with a 1px bold border (--colab-bold-border-color) rather than a blue ring. */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell:hover::before {
+  border-color: var(--cm-border) !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.jp-mod-active::before {
+  border-color: var(--cm-border-strong) !important;
+  box-shadow: none !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.jp-mod-selected:not(.jp-mod-active)::before {
+  border-color: var(--cm-primary) !important;
+  background: var(--cm-blue-soft) !important;
+}
+
+/* Rendered Markdown cells look like Colab text cells: no card fill */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.jp-MarkdownCell.jp-mod-rendered::before {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.jp-MarkdownCell.jp-mod-rendered:hover::before {
+  border-color: transparent !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.jp-MarkdownCell.jp-mod-rendered.jp-mod-active::before {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.jp-MarkdownCell.jp-mod-rendered.jp-mod-selected:not(.jp-mod-active)::before {
+  border-color: var(--cm-primary) !important;
+  background: var(--cm-blue-soft) !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.jp-mod-dropTarget::before {
+  border-color: var(--cm-primary) !important;
+  box-shadow: inset 0 0 0 2px var(--cm-primary) !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.jp-mod-dropSource {
+  opacity: 0.55;
+}
+
+/* ================================================================== *
+ * 5. Cell input (editor)
+ * ================================================================== */
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-Cell-inputWrapper {
+  position: relative !important;
+  z-index: 1 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-Cell-inputCollapser,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-InputArea-prompt,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-Cell-outputCollapser,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputPrompt,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-promptOverlay,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-showHiddenCellsButton {
+  display: none !important;
+}
+
+/* Heading section collapse: Colab shows a transparent 28x28 chevron toggle
+   36px left of the cell, vertically centred on the heading line box, with a
+   20px icon in the text colour. JupyterLab's native heading button lives in
+   the markdown prompt, which Kaggle renders as a slot-less shadow host, so we
+   inject our own direct child button on rendered heading cells. */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell > .colab-section-toggle {
+  display: flex !important;
+  position: absolute !important;
+  left: -36px !important;
+  top: var(--colab-section-toggle-top, calc(1.3em - 14px)) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--cm-text) !important;
+  cursor: pointer !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  box-shadow: none !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+  font-family: var(--cm-font-sans);
+  line-height: 1;
+  z-index: 4;
+}
+
+/* The heading font-size drives the `1.3em - 14px` fallback so the 28px
+   toggle is centred on the heading's line box even before JS measures it. */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell > .colab-section-toggle[data-heading-level="1"] {
+  font-size: 26px;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell > .colab-section-toggle[data-heading-level="2"] {
+  font-size: calc((var(--colab-font-size, 14px) + 1px) * 1.5);
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell > .colab-section-toggle[data-heading-level="3"] {
+  font-size: 20px;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell > .colab-section-toggle[data-heading-level="4"] {
+  font-size: calc((var(--colab-font-size, 14px) + 1px) * 1.15);
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell > .colab-section-toggle[data-heading-level="5"] {
+  font-size: calc(var(--colab-font-size, 14px) + 1px);
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell > .colab-section-toggle[data-heading-level="6"] {
+  font-size: calc((var(--colab-font-size, 14px) + 1px) * 0.9);
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell > .colab-section-toggle > svg {
+  display: block;
+  pointer-events: none;
+  transition: transform 250ms var(--cm-ease);
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell > .colab-section-toggle[aria-expanded="false"] > svg {
+  transform: rotate(-90deg);
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell > .colab-section-toggle:focus-visible {
+  outline: 2px solid var(--cm-ring) !important;
+  outline-offset: 1px !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-InputArea {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+}
+
+/* Colab: editor starts 40px in (after the gutter), 10px top/bottom padding
+   and an 8px right margin, giving a 39px box for a single 19px code line. */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-InputArea-editor {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: var(--colab-editor-pad-y) var(--colab-editor-pad-right) var(--colab-editor-pad-y) var(--colab-gutter-w) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+
+/* Rendered Markdown replaces the editor inside .jp-InputArea */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-MarkdownCell.jp-mod-rendered .jp-InputArea {
+  display: block !important;
+}
+
+/* Colab .text .markdown: max-width 1016px, 8px side padding, 1.6 line-height.
+   flow-root keeps the first heading's top margin inside the cell height. */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-MarkdownCell .jp-RenderedMarkdown.jp-MarkdownOutput {
+  display: flow-root !important;
+  flex: 0 1 1016px !important;
+  width: 100% !important;
+  max-width: 1016px !important;
+  min-height: 28px;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  line-height: 1.6;
+}
+
+/* CodeMirror 6 */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-CodeMirrorEditor {
+  width: 100%;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-editor {
+  background: transparent !important;
+  color: var(--cm-text);
+  font-family: var(--cm-font-mono) !important;
+  font-size: var(--colab-font-size, 14px) !important;
+  line-height: var(--colab-code-line-height) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  /* Colab's Monaco editor is inset 40px from the cell and its first line
+     starts 6px inside the editor (reference global x158). */
+  padding: 0 0 0 6px !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-editor.cm-focused {
+  outline: none !important;
+}
+
+/* Kaggle base CSS adds 4px bottom margin + 4px bottom padding to the
+   scroller; strip it so 15 lines measure 285px (+20px cell padding = 305). */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-scroller {
+  font-family: var(--cm-font-mono) !important;
+  line-height: var(--colab-code-line-height) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-content {
+  padding: 0 !important;
+  caret-color: var(--cm-text);
+  font-variant-ligatures: none;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-line {
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-editor pre {
+  padding: 0 !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-activeLine {
+  background: transparent !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-placeholder {
+  color: var(--cm-text-3);
+  font-style: normal;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-cursor,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-dropCursor {
+  border-left-color: var(--cm-blue) !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-selectionBackground,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-content ::selection {
+  background-color: var(--cm-selected) !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-focused .cm-selectionBackground {
+  background-color: rgba(26, 115, 232, 0.22) !important;
+}
+
+/* Line numbers (Colab "L" toggle) */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-gutters {
+  background: transparent !important;
+  border: 0 !important;
+  border-right: 1px solid var(--cm-border-soft) !important;
+  color: var(--cm-text-3) !important;
+  border-radius: 0 !important;
+  padding-right: 2px;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-gutter {
+  background: transparent !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-lineNumbers .cm-gutterElement {
+  color: var(--cm-text-3) !important;
+  padding: 0 10px 0 2px !important;
+  min-width: 30px;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.92em;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-foldGutter {
+  display: none !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .cm-tooltip {
+  background: var(--cm-elevated) !important;
+  color: var(--cm-text) !important;
+  border: 1px solid var(--cm-border) !important;
+  border-radius: var(--cm-radius-sm) !important;
+  box-shadow: var(--cm-shadow-2) !important;
+  font-family: var(--cm-font-mono);
+  font-size: 12px;
+}
+
+/* ================================================================== *
+ * 5b. Colab form cells (#@title / #@param)
+ * ================================================================== */
+
+/* The title's collapse toggle occupies the gutter spot, so form cells keep
+   the execution count but suppress the hover run button (run via the cell
+   toolbar or Ctrl+Enter instead). */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-run-btn {
+  display: none !important;
+}
+
+/* A form cell keeps the card background: a title row above a horizontal
+   split with the code editor (when shown) and the form pane. */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell > .colab-form-title {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0 !important;
+  position: relative;
+  z-index: 1;
+  min-height: 48px;
+  margin: 0 16px 0 8px;
+  padding: 0 !important;
+  box-sizing: border-box;
+  color: var(--cm-text);
+  line-height: 1.4;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-form-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--cm-text) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  cursor: pointer !important;
+  line-height: 1;
+  transition: background-color var(--cm-fast) var(--cm-ease);
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-form-toggle:hover {
+  background: var(--cm-hover) !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-form-toggle:focus-visible {
+  outline: 2px solid var(--cm-ring) !important;
+  outline-offset: 1px !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-form-toggle > svg {
+  display: block;
+  pointer-events: none;
+  transition: transform 250ms var(--cm-ease);
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell.colab-form-code-hidden .colab-form-toggle > svg {
+  transform: rotate(-90deg);
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-form-title h3 {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  min-width: 0;
+  font-family: var(--cm-font-sans) !important;
+  font-size: 20px !important;
+  line-height: 28px !important;
+  font-weight: 400 !important;
+  color: var(--cm-text) !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* In form cells the editor shrinks to share the row with the form pane. */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .jp-Cell-inputWrapper {
+  align-items: stretch !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .jp-InputArea {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .jp-InputArea-editor {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-form-pane {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1.08 1 0 !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  margin: 0 16px 0 8px !important;
+  padding: 8px 4px 8px 20px !important;
+  background: var(--cm-output-bg) !important;
+  border-radius: 0 0 8px 8px !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  position: relative;
+  z-index: 1;
+  color: var(--cm-text);
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-form-grid {
+  display: grid !important;
+  gap: 20px 16px !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(25%, 200px)), 1fr)) !important;
+  align-items: start !important;
+  min-width: 0;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-form-widget {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-form-label {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-width: 0;
+  font-family: var(--cm-font-sans) !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 500 !important;
+  color: var(--cm-text) !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-form-control {
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  font-family: var(--cm-font-sans) !important;
+  font-size: 14px !important;
+  color: var(--cm-text) !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell input.colab-form-control.colab-form-input,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell select.colab-form-control.colab-form-select {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 36px !important;
+  min-height: 0 !important;
+  padding: 0 10px !important;
+  border: 1px solid var(--cm-border) !important;
+  border-radius: 4px !important;
+  background-color: var(--cm-surface) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  line-height: 34px !important;
+  transition: border-color var(--cm-fast) var(--cm-ease), box-shadow var(--cm-fast) var(--cm-ease);
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell select.colab-form-control.colab-form-select {
+  padding: 0 8px !important;
+  cursor: pointer;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell input.colab-form-control.colab-form-input:hover,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell select.colab-form-control.colab-form-select:hover {
+  border-color: var(--cm-border-strong) !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell input.colab-form-control.colab-form-input:focus,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell select.colab-form-control.colab-form-select:focus {
+  border-color: var(--cm-primary) !important;
+  box-shadow: 0 0 0 1px var(--cm-primary) !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell input.colab-form-control.colab-form-checkbox {
+  align-self: flex-start;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 0 !important;
+  margin: 4px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  accent-color: var(--cm-primary) !important;
+  cursor: pointer !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-form-slider-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+  min-height: 36px;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell input.colab-form-control.colab-form-range {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 20px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  accent-color: var(--cm-primary) !important;
+  cursor: pointer !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-form-slider-value {
+  flex: 0 0 auto;
+  min-width: 28px;
+  text-align: right;
+  font-family: var(--cm-font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--cm-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-form-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  min-height: 28px;
+  margin-top: 8px;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-form-grid:empty + .colab-form-footer {
+  margin-top: 0;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-form-code-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  color: var(--cm-primary) !important;
+  font-family: var(--cm-font-sans) !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  cursor: pointer !important;
+  transition: background-color var(--cm-fast) var(--cm-ease);
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-form-code-btn:hover {
+  background: var(--cm-hover) !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .colab-form-code-btn:focus-visible {
+  outline: 2px solid var(--cm-ring) !important;
+  outline-offset: 1px !important;
+}
+
+/* Hide code shrinks the editor away and lets the form fill the card. */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-code-hidden .jp-InputArea {
+  display: none !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-code-hidden .colab-form-pane {
+  flex: 1 1 auto !important;
+}
+
+/* Form cells have their own title button; the card's top padding stays 0. */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.colab-form-cell .jp-Cell-outputWrapper {
+  margin-top: 0 !important;
+}
+
+/* ================================================================== *
+ * 6. Cell outputs
+ * ================================================================== */
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-Cell-outputWrapper {
+  position: relative !important;
+  z-index: 1 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell.jp-mod-noOutputs .jp-Cell-outputWrapper {
+  display: none !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+  color: var(--cm-text);
+  font-family: var(--cm-font-mono);
+  font-size: var(--colab-font-size, 14px);
+  line-height: 1.24;
+}
+
+/* Colab .output-content: 1px soft-border top rule across the box, a 40px
+   output-info gutter and the renderer padded 7px 0 7px 5px (14px/17.36px). */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-child {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 7px 8px 7px calc(var(--colab-gutter-w) + 5px) !important;
+  border: 0 !important;
+  border-top: 1px solid var(--cm-soft-border) !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  background: transparent !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-child:last-child {
+  padding-bottom: 7px !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-child > .jp-OutputArea-output {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  background: transparent !important;
+  color: inherit;
+  box-sizing: border-box !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-output.jp-RenderedText {
+  padding: 0 !important;
+  font-family: var(--cm-font-mono) !important;
+  line-height: 1.24 !important;
+  font-size: var(--colab-font-size, 14px);
+  color: var(--cm-text);
+}
+
+/* Colab output does not soft-wrap: long lines scroll horizontally inside the
+   output renderer (white-space: pre). */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-output pre {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  font-family: var(--cm-font-mono) !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  white-space: pre !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  overflow: visible !important;
+}
+
+/* Errors & stderr: Colab-style red panel */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-output[data-mime-type="application/vnd.jupyter.stderr"],
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-output.jp-RenderedText[data-mime-type="application/vnd.jupyter.stderr"] {
+  padding: 9px 12px !important;
+  margin: 0 !important;
+  border-radius: 6px !important;
+  background: var(--cm-red-soft) !important;
+  color: var(--cm-red-text) !important;
+  border: 1px solid rgba(217, 48, 37, 0.22) !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-output[data-mime-type="application/vnd.jupyter.stderr"] pre {
+  color: var(--cm-red-text) !important;
+}
+
+/* Images, SVG, HTML, LaTeX, JSON, widgets outputs */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-output img {
+  max-width: 100%;
+  height: auto;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-output svg {
+  max-width: 100%;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-output.jp-RenderedImage,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-output.jp-RenderedSVG,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-output.jp-RenderedLatex,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-output.jp-RenderedJSON,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-output.jp-RenderedHTMLCommon {
+  font-family: var(--cm-font-sans);
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-output.jp-RenderedText[data-mime-type="application/vnd.jupyter.stdout"] {
+  color: var(--cm-text);
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-output.jp-RenderedText[data-mime-type="text/plain"] {
+  color: var(--cm-text);
+}
+
+/* Output scroll setting: keep it inside the card */
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-CodeCell.jp-mod-outputsScrolled .jp-Cell-outputArea {
+  margin-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-CodeCell.jp-mod-outputsScrolled .jp-Cell-outputArea::after {
+  display: none !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-TrimmedOutputs pre {
+  background: var(--cm-surface-2) !important;
+  color: var(--cm-text-2) !important;
+  font-size: 12px !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-Stdin-prompt {
+  color: var(--cm-text-2);
+}
+
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-Stdin-input {
+  font-family: var(--cm-font-mono);
+  color: var(--cm-text);
+  background: var(--cm-surface);
+  border: 1px solid var(--cm-border);
+  border-radius: 4px;
+}
+
+/* ================================================================== *
+ * 7. Markdown & HTML typography
+ * ================================================================== */
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon,
+html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-RenderedMarkdown.jp-RenderedHTMLCommon {
+  color: var(--cm-text);
+  font-family: var(--cm-font-sans) !important;
+  font-size: calc(var(--colab-font-size, 14px) + 1px);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+/* Colab .markdown p: 16px / 25.6px with .5em (8px) vertical margins. */
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon p {
+  margin: 0.5em 0;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Colab .markdown headings: regular weight, 1.6 line-height, .5em vertical
+   spacing. Colab wraps headings in a flex .text-cell-section-header so their
+   margins never collapse with adjacent paragraphs; emulate that with padding
+   (0.5em top/bottom, margin 0). h1 is 26px (13px padding) with no divider
+   rule; h3 is 20px (10px padding). Other levels keep relative sizing. */
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon h1,
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon h2,
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon h3,
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon h4,
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon h5,
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon h6 {
+  color: var(--cm-text);
+  font-family: var(--cm-font-sans);
+  font-weight: 400;
+  line-height: 1.6;
+  margin: 0;
+  padding: 0.5em 0;
+  border: 0;
+  scroll-margin-top: 24px;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon h1 {
+  font-size: 26px;
+  line-height: 1.6;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon h2 {
+  font-size: 1.5em;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon h3 {
+  font-size: 20px;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon h4 {
+  font-size: 1.15em;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon h5 {
+  font-size: 1em;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon h6 {
+  font-size: 0.9em;
+  color: var(--cm-text-2);
+}
+
+/* Colab anchors: primary color, always underlined. */
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon a,
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon a:link,
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon a:visited,
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon a:hover {
+  color: var(--cm-link);
+  text-decoration: underline;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon ul,
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon ol {
+  margin: 0.35em 0 0.85em;
+  padding-left: 1.65em;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon li {
+  margin: 0.22em 0;
+  line-height: 1.6;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon li > p {
+  margin: 0.2em 0;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon blockquote {
+  margin: 0.85em 0;
+  padding: 4px 0 4px 14px;
+  border-left: 3px solid var(--cm-blue);
+  color: var(--cm-text-2);
+  background: transparent;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon hr {
+  height: 1px;
+  margin: 1.4em 0;
+  border: 0;
+  background: var(--cm-border);
+  color: var(--cm-border);
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon code,
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon kbd,
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon pre {
+  font-family: var(--cm-font-mono);
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon :not(pre) > code {
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--cm-surface-2);
+  color: var(--cm-text);
+  font-size: 0.9em;
+  white-space: break-spaces;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon pre {
+  margin: 0.85em 0;
+  padding: 12px 14px;
+  border: 1px solid var(--cm-code-border);
+  border-radius: var(--colab-radius);
+  background: var(--cm-code-bg);
+  color: var(--cm-text);
+  font-size: 0.92em;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre;
+  word-break: normal;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  white-space: inherit;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon > pre {
+  margin: 0.85em 0;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin: 0.85em 0;
+  border-collapse: collapse;
+  border-spacing: 0;
+  border: 1px solid var(--cm-border);
+  border-radius: 6px;
+  color: var(--cm-text);
+  font-family: var(--cm-font-sans);
+  font-size: 0.93em;
+  overflow-x: auto;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon thead {
+  background: var(--cm-bg-alt);
+  border-bottom: 1px solid var(--cm-border);
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon th,
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon td {
+  padding: 6px 11px;
+  border: 0;
+  border-bottom: 1px solid var(--cm-border-soft);
+  line-height: 1.45;
+  text-align: left;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon th {
+  font-weight: 600;
+  color: var(--cm-text);
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon tbody tr:nth-child(odd),
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon tbody tr:nth-child(even) {
+  background: transparent;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon tbody tr:hover {
+  background: var(--cm-hover);
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--cm-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--cm-bg-alt);
+  box-shadow: none;
+  font-size: 0.85em;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon .jp-InternalAnchorLink {
+  display: none !important;
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon .alert-success {
+  border-color: var(--cm-green);
+  background: var(--cm-green-soft);
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon .alert-info {
+  border-color: var(--cm-blue);
+  background: var(--cm-blue-soft);
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon .alert-warning {
+  border-color: var(--cm-accent);
+  background: var(--cm-accent-soft);
+}
+
+html[data-colab-mode="jupyter"] .jp-RenderedHTMLCommon .alert-danger {
+  border-color: var(--cm-red);
+  background: var(--cm-red-soft);
+  color: var(--cm-red-text);
+}
+
+/* ================================================================== *
+ * 8. Our cell gutter (execution count + run button)
+ * ================================================================== */
+
+/* Colab .cell-gutter: 40px column inside the card's left edge, 39px tall.
+   The execution count sits outside the box to the left (left:-40px, 36px
+   wide, 10px mono) and the run button is a transparent 28x28 circle at +6/+6
+   that reveals on hover/focus/running. */
+html[data-colab-mode="jupyter"] .colab-gutter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--colab-gutter-w);
+  height: 39px;
+  box-sizing: border-box;
+  z-index: 3;
+  pointer-events: none;
+  font-family: var(--cm-font-mono);
+  line-height: 1;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html[data-colab-mode="jupyter"] .colab-exec-count {
+  position: absolute;
+  left: calc(-1 * var(--colab-gutter-w));
+  top: 4px;
+  width: calc(var(--colab-gutter-w) - 4px);
+  height: 14px;
+  display: block;
+  font-family: var(--cm-font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 14px;
+  color: var(--cm-text-2);
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html[data-colab-mode="jupyter"] .jp-Cell[data-colab-cell-type="markdown"] .colab-exec-count,
+html[data-colab-mode="jupyter"] .jp-Cell[data-colab-cell-type="raw"] .colab-exec-count,
+html[data-colab-mode="jupyter"] .jp-Cell[data-colab-cell-type="markdown"] .colab-run-btn,
+html[data-colab-mode="jupyter"] .jp-Cell[data-colab-cell-type="raw"] .colab-run-btn {
+  display: none;
+}
+
+html[data-colab-mode="jupyter"] .colab-run-btn {
+  position: absolute;
+  left: calc((var(--colab-gutter-w) - 28px) / 2);
+  top: 6px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 100%;
+  background: transparent;
+  color: var(--cm-text);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: none;
+  transition: opacity 250ms var(--cm-ease), background-color 250ms var(--cm-ease),
+    color 250ms var(--cm-ease);
+}
+
+html[data-colab-mode="jupyter"] .colab-cell:hover .colab-run-btn,
+html[data-colab-mode="jupyter"] .colab-cell.jp-mod-active .colab-run-btn,
+html[data-colab-mode="jupyter"] .colab-cell:focus-within .colab-run-btn,
+html[data-colab-mode="jupyter"] .colab-gutter[data-running="1"] .colab-run-btn,
+html[data-colab-mode="jupyter"] .colab-run-btn:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+html[data-colab-mode="jupyter"] .colab-run-btn:hover {
+  background: var(--cm-hover);
+  color: var(--cm-text);
+}
+
+html[data-colab-mode="jupyter"] .colab-run-btn:focus-visible {
+  outline: 2px solid var(--cm-ring);
+  outline-offset: 1px;
+}
+
+html[data-colab-mode="jupyter"] .colab-run-btn[data-mode="stop"] {
+  color: var(--cm-red);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+html[data-colab-mode="jupyter"] .colab-run-btn[data-mode="stop"]:hover {
+  background: var(--cm-hover);
+  color: var(--cm-red-text);
+}
+
+html[data-colab-run-buttons="off"] .colab-run-btn {
+  display: none !important;
+}
+
+/* ================================================================== *
+ * 9. Our cell toolbar
+ * ================================================================== */
+
+/* Colab floating cell toolbar: 32px tall pill sitting 20px above the cell's
+   top edge, right-aligned 16px in, card-colored with two-layer shadow. Each
+   action is a 28x28 round icon button with a 20px icon. */
+html[data-colab-mode="jupyter"] .colab-cell-toolbar {
+  position: absolute;
+  top: -20px;
+  right: 16px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--cm-card-bg);
+  box-shadow: 0 1px 3px 1px rgba(0, 0, 0, 0.15), 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--cm-fast) var(--cm-ease);
+  font-family: var(--cm-font-sans);
+  line-height: 1;
+}
+
+html[data-colab-mode="jupyter"] .colab-cell:hover > .colab-cell-toolbar,
+html[data-colab-mode="jupyter"] .colab-cell.jp-mod-active > .colab-cell-toolbar,
+html[data-colab-mode="jupyter"] .colab-cell > .colab-cell-toolbar:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+html[data-colab-cell-toolbar="off"] .colab-cell-toolbar {
+  display: none !important;
+}
+
+html[data-colab-mode="jupyter"] .colab-tool-btn {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cm-text-2);
+  cursor: pointer;
+  transition: background-color var(--cm-fast) var(--cm-ease), color var(--cm-fast) var(--cm-ease);
+}
+
+html[data-colab-mode="jupyter"] .colab-tool-btn:hover {
+  background: var(--cm-hover);
+  color: var(--cm-text);
+}
+
+html[data-colab-mode="jupyter"] .colab-tool-btn:active {
+  background: var(--cm-active);
+}
+
+html[data-colab-mode="jupyter"] .colab-tool-btn:focus-visible {
+  outline: 2px solid var(--cm-ring);
+  outline-offset: 1px;
+}
+
+html[data-colab-mode="jupyter"] .colab-tool-btn.colab-tool-danger:hover {
+  background: var(--cm-red-soft);
+  color: var(--cm-red-text);
+}
+
+/* ================================================================== *
+ * 10. Add-cell bar
+ * ================================================================== */
+
+/* Colab add-cell pills: a transparent, centred container revealed while the
+   notebook is hovered/focused. Each pill is 28px tall, 9999px radius,
+   4px 12px 4px 8px padding, card background + 20px primary-colored add icon. */
+html[data-colab-mode="jupyter"] .colab-add-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  opacity: 0;
+  font-family: var(--cm-font-sans);
+  line-height: 1;
+  transition: opacity var(--cm-fast) var(--cm-ease);
+}
+
+html[data-colab-mode="jupyter"] .jp-NotebookPanel:hover .colab-add-bar,
+html[data-colab-mode="jupyter"] .jp-NotebookPanel:focus-within .colab-add-bar,
+html[data-colab-mode="jupyter"] .colab-add-bar:hover,
+html[data-colab-mode="jupyter"] .colab-add-bar:focus-within {
+  opacity: 1;
+}
+
+html[data-colab-mode="jupyter"] .colab-add-bar-shifted {
+  /* The notebook panel already shrinks when the TOC is open, so the bar
+     stays centred in the remaining space. Keep the transform for symmetry. */
+  transform: translateX(-50%);
+}
+
+html[data-colab-mode="jupyter"] .colab-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 4px 12px 4px 8px;
+  margin: 0 8px;
+  border: 0;
+  border-radius: 9999px;
+  background-color: var(--cm-card-bg);
+  background-image: none;
+  color: var(--cm-text);
+  font-family: var(--cm-font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  box-shadow: var(--cm-shadow-1);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--cm-fast) var(--cm-ease), color var(--cm-fast) var(--cm-ease);
+}
+
+html[data-colab-mode="jupyter"] .colab-add-btn:hover {
+  background-image: linear-gradient(var(--cm-hover), var(--cm-hover));
+}
+
+html[data-colab-mode="jupyter"] .colab-add-btn:active {
+  background-image: linear-gradient(var(--cm-active), var(--cm-active));
+}
+
+html[data-colab-mode="jupyter"] .colab-add-btn:focus-visible {
+  outline: 2px solid var(--cm-ring);
+  outline-offset: 1px;
+}
+
+html[data-colab-mode="jupyter"] .colab-add-btn .colab-icon {
+  flex: 0 0 auto;
+  color: var(--cm-link);
+}
+
+html[data-colab-add-bar="off"] .colab-add-bar {
+  display: none !important;
+}
+
+/* ================================================================== *
+ * 11. Table of contents
+ * ================================================================== */
+
+html[data-colab-mode="jupyter"] .colab-toc {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--colab-toc-w);
+  z-index: 30;
+  display: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  border-left: 1px solid var(--cm-border);
+  background: var(--cm-surface-container);
+  color: var(--cm-text);
+  font-family: var(--cm-font-sans);
+  font-size: 13px;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.05);
+  animation: colab-toc-in var(--cm-med) var(--cm-ease);
+}
+
+html[data-colab-toc="open"][data-colab-mode="jupyter"] .colab-toc {
+  display: flex;
+}
+
+@keyframes colab-toc-in {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+html[data-colab-mode="jupyter"] .colab-toc-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 48px;
+  padding: 0 10px 0 16px;
+  border-bottom: 1px solid var(--cm-border);
+  box-sizing: border-box;
+}
+
+html[data-colab-mode="jupyter"] .colab-toc-title {
+  font-family: var(--cm-font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--cm-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-colab-mode="jupyter"] .colab-toc-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cm-scrollbar) transparent;
+}
+
+html[data-colab-mode="jupyter"] .colab-toc-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 30px;
+  padding: 5px 10px;
+  margin: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--cm-text-2);
+  font-family: var(--cm-font-sans);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color var(--cm-fast) var(--cm-ease), color var(--cm-fast) var(--cm-ease);
+}
+
+html[data-colab-mode="jupyter"] .colab-toc-item:hover {
+  background: var(--cm-hover);
+  color: var(--cm-text);
+}
+
+html[data-colab-mode="jupyter"] .colab-toc-item:focus-visible {
+  outline: 2px solid var(--cm-ring);
+  outline-offset: -2px;
+}
+
+html[data-colab-mode="jupyter"] .colab-toc-item-text {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-colab-mode="jupyter"] .colab-toc-level-1 {
+  color: var(--cm-text);
+  font-weight: 600;
+}
+
+html[data-colab-mode="jupyter"] .colab-toc-level-2 {
+  padding-left: 23px;
+  font-weight: 500;
+}
+
+html[data-colab-mode="jupyter"] .colab-toc-level-3 {
+  padding-left: 36px;
+}
+
+html[data-colab-mode="jupyter"] .colab-toc-level-4 {
+  padding-left: 49px;
+  font-size: 12.5px;
+}
+
+html[data-colab-mode="jupyter"] .colab-toc-level-5 {
+  padding-left: 61px;
+  font-size: 12.5px;
+}
+
+html[data-colab-mode="jupyter"] .colab-toc-level-6 {
+  padding-left: 72px;
+  font-size: 12px;
+  color: var(--cm-text-3);
+}
+
+html[data-colab-mode="jupyter"] .colab-toc-item-active {
+  background: var(--cm-blue-soft) !important;
+  color: var(--cm-link) !important;
+  font-weight: 500;
+}
+
+html[data-colab-mode="jupyter"] .colab-toc-empty {
+  flex: 1 1 auto;
+  padding: 20px 18px;
+  color: var(--cm-text-2);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+html[data-colab-mode="jupyter"] .colab-toc-footer {
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  border-top: 1px solid var(--cm-border);
+  color: var(--cm-text-3);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+html[data-colab-mode="jupyter"] .colab-icon-btn {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cm-text-2);
+  cursor: pointer;
+  transition: background-color var(--cm-fast) var(--cm-ease), color var(--cm-fast) var(--cm-ease);
+}
+
+html[data-colab-mode="jupyter"] .colab-icon-btn:hover {
+  background: var(--cm-hover);
+  color: var(--cm-text);
+}
+
+html[data-colab-mode="jupyter"] .colab-icon-btn:focus-visible {
+  outline: 2px solid var(--cm-ring);
+  outline-offset: 1px;
+}
+
+/* ================================================================== *
+ * 12. Toasts
+ * ================================================================== */
+
+html[data-colab-mode="jupyter"] .colab-toasts {
+  position: fixed;
+  left: 50%;
+  bottom: 78px;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: min(520px, calc(100vw - 32px));
+  pointer-events: none;
+  font-family: var(--cm-font-sans);
+}
+
+html[data-colab-mode="jupyter"] .colab-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid var(--cm-border);
+  border-left: 3px solid var(--cm-blue);
+  border-radius: 8px;
+  background: var(--cm-elevated);
+  color: var(--cm-text);
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: var(--cm-shadow-2);
+  pointer-events: auto;
+  animation: colab-toast-in var(--cm-med) var(--cm-ease);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+html[data-colab-mode="jupyter"] .colab-toast-info {
+  border-left-color: var(--cm-blue);
+}
+
+html[data-colab-mode="jupyter"] .colab-toast-success {
+  border-left-color: var(--cm-green);
+}
+
+html[data-colab-mode="jupyter"] .colab-toast-error {
+  border-left-color: var(--cm-red);
+}
+
+html[data-colab-mode="jupyter"] .colab-toast-out {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+@keyframes colab-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+html[data-colab-mode="jupyter"] .colab-toast-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+html[data-colab-mode="jupyter"] .colab-toast-close {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cm-text-2);
+  cursor: pointer;
+}
+
+html[data-colab-mode="jupyter"] .colab-toast-close:hover {
+  background: var(--cm-hover);
+  color: var(--cm-text);
+}
+
+html[data-colab-mode="jupyter"] .colab-toast-close:focus-visible {
+  outline: 2px solid var(--cm-ring);
+  outline-offset: 1px;
+}
+
+/* ================================================================== *
+ * 13. Compact mode
+ * ================================================================== */
+
+/* Compact mode only tightens vertical rhythm: viewport top 12/bottom 130,
+   cell gap 8px, editor vertical padding 7px and output padding 5px. */
+html[data-colab-compact="on"][data-colab-mode="jupyter"] {
+  --colab-cell-gap: 8px;
+  --colab-editor-pad-y: 7px;
+}
+
+html[data-colab-compact="on"][data-colab-mode="jupyter"] .jp-Notebook .jp-WindowedPanel-viewport {
+  padding-top: 12px !important;
+  padding-bottom: 130px !important;
+}
+
+html[data-colab-compact="on"][data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-child {
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+}
+
+html[data-colab-compact="on"][data-colab-mode="jupyter"] .jp-Notebook .jp-Cell .jp-OutputArea-child:last-child {
+  padding-bottom: 5px !important;
+}
+
+/* ================================================================== *
+ * 14. Scrollbars
+ * ================================================================== */
+
+html[data-colab-mode="jupyter"] ::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+html[data-colab-mode="jupyter"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html[data-colab-mode="jupyter"] ::-webkit-scrollbar-thumb {
+  background: var(--cm-scrollbar);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+html[data-colab-mode="jupyter"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--cm-scrollbar-hover);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+html[data-colab-mode="jupyter"] ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ================================================================== *
+ * 15. Narrow viewports
+ * ================================================================== */
+
+@media (max-width: 900px) {
+  html[data-colab-mode="jupyter"] {
+    --colab-toc-w: 216px;
+  }
+}
+
+/* Narrow iframes keep the 44px left column and 40px gutter; only trim the
+   outer viewport/toolbar paddings and move floating UI out of the way. */
+@media (max-width: 760px) {
+  html[data-colab-mode="jupyter"] .jp-Notebook .jp-WindowedPanel-viewport {
+    padding-top: 14px !important;
+    padding-right: 8px !important;
+    padding-left: 44px !important;
+  }
+
+  html[data-colab-mode="jupyter"] .colab-cell-toolbar {
+    right: 8px;
+  }
+
+  html[data-colab-mode="jupyter"] .colab-add-bar {
+    bottom: 12px;
+  }
+
+  html[data-colab-mode="jupyter"] .colab-toasts {
+    bottom: 66px;
+  }
+}
+
+/* ================================================================== *
+ * 16. Reduced motion & print
+ * ================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-colab-mode="jupyter"] .colab-gutter,
+  html[data-colab-mode="jupyter"] .colab-run-btn,
+  html[data-colab-mode="jupyter"] .colab-section-toggle,
+  html[data-colab-mode="jupyter"] .colab-section-toggle > svg,
+  html[data-colab-mode="jupyter"] .colab-cell-toolbar,
+  html[data-colab-mode="jupyter"] .colab-add-bar,
+  html[data-colab-mode="jupyter"] .colab-toc,
+  html[data-colab-mode="jupyter"] .colab-toast,
+  html[data-colab-mode="jupyter"] .colab-form-toggle,
+  html[data-colab-mode="jupyter"] .colab-form-toggle > svg,
+  html[data-colab-mode="jupyter"] .colab-form-control,
+  html[data-colab-mode="jupyter"] .colab-form-code-btn,
+  html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell,
+  html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell::before,
+  html[data-colab-mode="jupyter"] .jp-NotebookPanel {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell:has(.colab-gutter[data-running="1"])::after {
+    opacity: 1;
+    animation: none !important;
+    background-position: 0 0;
+  }
+}
+
+@media print {
+  html[data-colab-mode="jupyter"] .colab-gutter,
+  html[data-colab-mode="jupyter"] .colab-section-toggle,
+  html[data-colab-mode="jupyter"] .colab-cell-toolbar,
+  html[data-colab-mode="jupyter"] .colab-add-bar,
+  html[data-colab-mode="jupyter"] .colab-toc,
+  html[data-colab-mode="jupyter"] .colab-toasts,
+  html[data-colab-mode="jupyter"] .colab-form-toggle,
+  html[data-colab-mode="jupyter"] .colab-form-footer,
+  html[data-colab-mode="jupyter"] .jp-Notebook .jp-WindowedPanel-scrollbar {
+    display: none !important;
+  }
+
+  html[data-colab-mode="jupyter"] .jp-NotebookPanel {
+    right: 0 !important;
+  }
+
+  html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell {
+    padding-left: 0 !important;
+  }
+
+  html[data-colab-mode="jupyter"] .jp-Notebook .jp-Cell::before {
+    display: none !important;
+  }
+
+  html[data-colab-mode="jupyter"] .jp-Notebook .jp-WindowedPanel-viewport {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  html[data-colab-mode="jupyter"] .jp-Notebook .jp-WindowedPanel-outer {
+    overflow: visible !important;
+  }
+}

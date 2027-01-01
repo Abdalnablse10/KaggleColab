@@ -1,0 +1,176 @@
+<!doctype html>
+<!--
+  Colab Mode for Kaggle
+  Copyright (C) 2026 Colab Mode for Kaggle contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<html lang="en" data-colab-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Colab Mode for Kaggle</title>
+  <link rel="stylesheet" href="../src/shared/tokens.css">
+  <link rel="stylesheet" href="../src/shared/ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="cm-popup-body">
+  <div class="cm-pop">
+    <header class="cm-pop-header">
+      <span class="cm-logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="36" height="36" focusable="false">
+          <defs>
+            <linearGradient id="cm-pop-logo-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#1a73e8"/>
+              <stop offset="1" stop-color="#f9ab00"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="28" height="28" rx="9" fill="url(#cm-pop-logo-grad)"/>
+          <path d="M21.4 11.2a7 7 0 1 0 0 9.6" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="21.8" cy="16" r="1.9" fill="#ffffff"/>
+        </svg>
+      </span>
+      <div class="cm-pop-brand">
+        <h1 class="cm-pop-name">Colab Mode</h1>
+        <p class="cm-pop-tagline">for Kaggle Notebooks</p>
+      </div>
+      <label class="cm-switch" title="Enable or disable Colab Mode everywhere">
+        <input type="checkbox" id="pop-enabled" aria-label="Enable Colab Mode">
+        <span class="cm-switch-track" aria-hidden="true"></span>
+      </label>
+    </header>
+
+    <div class="cm-pop-hint" id="pop-page-hint" data-state="unknown" role="status">
+      <span class="cm-pop-hint-dot" aria-hidden="true"></span>
+      <span id="pop-page-hint-text">Checking this tab…</span>
+    </div>
+
+    <main class="cm-pop-body" id="pop-body">
+      <section class="cm-pop-section" aria-labelledby="pop-appearance-title">
+        <h2 class="cm-pop-section-title" id="pop-appearance-title">Appearance</h2>
+
+        <div class="cm-pop-field">
+          <span class="cm-field-label" id="pop-theme-label">Theme</span>
+          <div class="cm-segmented" role="radiogroup" aria-labelledby="pop-theme-label">
+            <button type="button" role="radio" aria-checked="false" data-theme-option="system">System</button>
+            <button type="button" role="radio" aria-checked="false" data-theme-option="light">Light</button>
+            <button type="button" role="radio" aria-checked="false" data-theme-option="dark">Dark</button>
+          </div>
+        </div>
+
+        <div class="cm-pop-field">
+          <label class="cm-field-label" for="pop-font-size">
+            <span>Notebook font size</span>
+            <span class="cm-field-value" id="pop-font-size-value">14px</span>
+          </label>
+          <input type="range" class="cm-range" id="pop-font-size" min="11" max="18" step="1" value="14" aria-label="Notebook font size">
+        </div>
+
+        <div class="cm-pop-row">
+          <div class="cm-row-text">
+            <span class="cm-pop-row-title">Compact cells</span>
+            <span class="cm-pop-row-desc">Tighter spacing between cells</span>
+          </div>
+          <label class="cm-switch">
+            <input type="checkbox" id="pop-compact" data-setting="compact" aria-label="Compact cells">
+            <span class="cm-switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="cm-pop-section" aria-labelledby="pop-notebook-title">
+        <h2 class="cm-pop-section-title" id="pop-notebook-title">Notebook</h2>
+
+        <div class="cm-pop-row">
+          <div class="cm-row-text">
+            <span class="cm-pop-row-title">Table of contents</span>
+            <span class="cm-pop-row-desc">Markdown headings sidebar</span>
+          </div>
+          <label class="cm-switch">
+            <input type="checkbox" id="pop-toc-open" data-setting="tocOpen" aria-label="Show table of contents">
+            <span class="cm-switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div class="cm-pop-row">
+          <div class="cm-row-text">
+            <span class="cm-pop-row-title">Line numbers</span>
+            <span class="cm-pop-row-desc">Number lines in code cells</span>
+          </div>
+          <label class="cm-switch">
+            <input type="checkbox" id="pop-line-numbers" data-setting="lineNumbers" aria-label="Show line numbers">
+            <span class="cm-switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div class="cm-pop-row">
+          <div class="cm-row-text">
+            <span class="cm-pop-row-title">Run buttons</span>
+            <span class="cm-pop-row-desc">Play button beside each cell</span>
+          </div>
+          <label class="cm-switch">
+            <input type="checkbox" id="pop-run-buttons" data-setting="showRunButtons" aria-label="Show run buttons">
+            <span class="cm-switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div class="cm-pop-row">
+          <div class="cm-row-text">
+            <span class="cm-pop-row-title">Cell toolbar</span>
+            <span class="cm-pop-row-desc">Move, duplicate and delete controls</span>
+          </div>
+          <label class="cm-switch">
+            <input type="checkbox" id="pop-toolbar" data-setting="showCellToolbar" aria-label="Show cell toolbar">
+            <span class="cm-switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div class="cm-pop-row">
+          <div class="cm-row-text">
+            <span class="cm-pop-row-title">Add-cell bar</span>
+            <span class="cm-pop-row-desc">+ Code and + Text buttons at the end</span>
+          </div>
+          <label class="cm-switch">
+            <input type="checkbox" id="pop-add-bar" data-setting="showAddBar" aria-label="Show add-cell bar">
+            <span class="cm-switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="cm-pop-section" aria-labelledby="pop-shortcuts-title">
+        <h2 class="cm-pop-section-title" id="pop-shortcuts-title">Shortcuts &amp; palette</h2>
+
+        <div class="cm-pop-row">
+          <div class="cm-row-text">
+            <span class="cm-pop-row-title">Command palette</span>
+            <span class="cm-pop-row-desc">Search every action with Ctrl/Cmd+Shift+P</span>
+          </div>
+          <label class="cm-switch">
+            <input type="checkbox" id="pop-palette" data-setting="commandPalette" aria-label="Enable the command palette">
+            <span class="cm-switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div class="cm-pop-row">
+          <div class="cm-row-text">
+            <span class="cm-pop-row-title">Colab shortcuts</span>
+            <span class="cm-pop-row-desc">Run cell, run all and save shortcuts</span>
+          </div>
+          <label class="cm-switch">
+            <input type="checkbox" id="pop-shortcuts" data-setting="colabShortcuts" aria-label="Enable Colab keyboard shortcuts">
+            <span class="cm-switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+      </section>
+    </main>
+
+    <footer class="cm-pop-footer">
+      <span class="cm-pop-foot-note">Changes apply instantly &amp; sync to your profile</span>
+      <button type="button" class="cm-btn cm-btn-tonal cm-btn-sm" id="pop-open-options">All settings</button>
+    </footer>
+  </div>
+
+  <script src="../src/shared/constants.js" defer></script>
+  <script src="../src/shared/utils.js" defer></script>
+  <script src="popup.js" defer></script>
+</body>
+</html>

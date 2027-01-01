@@ -1,0 +1,328 @@
+/*
+ * Colab Mode for Kaggle — shared design tokens.
+ *
+ * Injected into the Kaggle page, the JupyterLab iframe, the popup and the
+ * options page. Theme is selected with <html data-colab-theme="light|dark">.
+ *
+ * Palette values mirror Google Colab's Material 3 tokens so the shell and
+ * notebook iframe match the reference Colab UI in both themes.
+ *
+ * Copyright (C) 2026 Colab Mode for Kaggle contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+:root {
+  /* Typography */
+  --cm-font-sans: "Google Sans", "Google Sans Text", Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --cm-font-display: "Google Sans", Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --cm-font-mono: "Google Sans Code", "Roboto Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Brand & semantics */
+  --cm-accent: #f9ab00;
+  --cm-accent-strong: #e8710a;
+  --cm-accent-deep: #b06000;
+  --cm-accent-soft: rgba(249, 171, 0, 0.14);
+  --cm-accent-contrast: #ffffff;
+
+  --cm-blue: #1a73e8;
+  --cm-blue-hover: #1765cc;
+  --cm-blue-soft: rgba(26, 115, 232, 0.12);
+  --cm-blue-text: #1967d2;
+
+  --cm-green: #188038;
+  --cm-green-bright: #34a853;
+  --cm-green-soft: rgba(24, 128, 56, 0.12);
+  --cm-green-text: #137333;
+
+  --cm-red: #d93025;
+  --cm-red-hover: #b3261e;
+  --cm-red-soft: rgba(217, 48, 37, 0.12);
+  --cm-red-text: #c5221f;
+
+  --cm-yellow: #f9ab00;
+  --cm-yellow-soft: rgba(249, 171, 0, 0.16);
+  --cm-purple: #9334e6;
+  --cm-purple-soft: rgba(147, 52, 230, 0.12);
+
+  /* Colab palette — light */
+  --colab-border-color: #c4c7c5;
+  --colab-bold-border-color: #747775;
+  --colab-soft-border-color: rgba(196, 199, 197, 0.4);
+  --colab-primary-surface-color: #ffffff;
+  --colab-surface-container-color: #f0f4f9;
+  --colab-surface-container-low-color: #f8fafd;
+  --colab-primary-text-color: #1f1f1f;
+  --colab-secondary-text-color: #444746;
+  --colab-secondary-container-color: #c2e7ff;
+  --colab-on-secondary-container-color: #004a77;
+  --colab-primary-color: #0b57d0;
+  --colab-on-primary-color: #ffffff;
+  --colab-primary-container-color: #d3e3fd;
+  --colab-inverse-primary-color: #a8c7fa;
+  --colab-inverse-surface-color: #303030;
+  --colab-inverse-on-surface-color: #f2f2f2;
+  --colab-highlighted-surface-color: rgba(31, 31, 31, 0.08);
+  --colab-logo-dark: #e8710a;
+  --colab-logo-light: #f9ab00;
+
+  /* Surfaces — light */
+  --cm-bg: #ffffff;
+  --cm-bg-alt: #f8fafd;
+  --cm-surface: #ffffff;
+  --cm-surface-2: #f1f3f4;
+  --cm-surface-3: #e8eaed;
+  --cm-header-bg: #f8fafd;
+  --cm-elevated: #ffffff;
+  --cm-border: #c4c7c5;
+  --cm-border-soft: rgba(196, 199, 197, 0.4);
+  --cm-border-strong: #747775;
+  --cm-divider: #e0e3e7;
+
+  --cm-text: #1f1f1f;
+  --cm-text-2: #444746;
+  --cm-text-3: #747775;
+  --cm-text-inverse: #ffffff;
+
+  --cm-hover: rgba(31, 31, 31, 0.08);
+  --cm-active: rgba(31, 31, 31, 0.12);
+  --cm-selected: rgba(11, 87, 208, 0.1);
+  --cm-backdrop: rgba(31, 31, 31, 0.45);
+  --cm-ring: rgba(11, 87, 208, 0.38);
+
+  --cm-code-bg: #f8fafd;
+  --cm-code-border: #e0e3e7;
+  --cm-output-bg: #ffffff;
+  --cm-scrollbar: #dadce0;
+  --cm-scrollbar-hover: #bdc1c6;
+
+  /* Runtime pill */
+  --cm-pill-connected-bg: #e6f4ea;
+  --cm-pill-connected-text: #137333;
+  --cm-pill-connected-border: #ceead6;
+  --cm-pill-busy-bg: #fef7e0;
+  --cm-pill-busy-text: #b06000;
+  --cm-pill-busy-border: #feefc3;
+  --cm-pill-off-bg: #1a73e8;
+  --cm-pill-off-text: #ffffff;
+
+  /* Shell helpers */
+  --cm-page-bg: var(--colab-surface-container-low-color);
+  --cm-card-bg: var(--colab-primary-surface-color);
+  --cm-surface-container: var(--colab-surface-container-color);
+  --cm-soft-border: var(--colab-soft-border-color);
+  --cm-link: var(--colab-primary-color);
+  --cm-primary: var(--colab-primary-color);
+  --cm-logo-dark: var(--colab-logo-dark);
+  --cm-logo-light: var(--colab-logo-light);
+
+  /* Radii */
+  --cm-radius-xs: 4px;
+  --cm-radius-sm: 6px;
+  --cm-radius-md: 10px;
+  --cm-radius-lg: 14px;
+  --cm-radius-xl: 20px;
+  --cm-radius-pill: 999px;
+
+  /* Elevation */
+  --cm-shadow-1: 0 1px 2px rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+  --cm-shadow-2: 0 4px 8px 3px rgba(60, 64, 67, 0.15), 0 1px 3px rgba(60, 64, 67, 0.3);
+  --cm-shadow-3: 0 8px 24px rgba(60, 64, 67, 0.22), 0 2px 6px rgba(60, 64, 67, 0.18);
+  --cm-shadow-header: 0 1px 0 rgba(60, 64, 67, 0.12);
+
+  /* Layout */
+  --cm-header-h: 64px;
+  --cm-toolbar-top: 64px;
+  --cm-toolbar-h: 40px;
+  --cm-rail-top: 112px;
+  --cm-rail-w: 48px;
+  --cm-card-top: 112px;
+  --cm-card-left: 68px;
+  --cm-card-right: 12px;
+  --cm-card-bottom: 44px;
+  --cm-status-h: 36px;
+  --cm-toc-w: 248px;
+  --cm-menubar-h: 24px;
+  --cm-font-size-ui: 13px;
+
+  /* Z-index scale */
+  --cm-z-header: 2147482000;
+  --cm-z-menu: 2147482100;
+  --cm-z-toast: 2147482200;
+  --cm-z-modal: 2147482300;
+  --cm-z-dropdown: 2147482400;
+
+  /* Motion */
+  --cm-ease: cubic-bezier(0.2, 0, 0, 1);
+  --cm-fast: 120ms;
+  --cm-med: 200ms;
+}
+
+:root[data-colab-theme] {
+  color-scheme: light;
+}
+
+:root[data-colab-theme="dark"] {
+  color-scheme: dark;
+
+  --cm-accent: #fbbc04;
+  --cm-accent-strong: #f9ab00;
+  --cm-accent-deep: #fdd663;
+  --cm-accent-soft: rgba(251, 188, 4, 0.16);
+  --cm-accent-contrast: #202124;
+
+  --cm-blue: #a8c7fa;
+  --cm-blue-hover: #c2d7ff;
+  --cm-blue-soft: rgba(168, 199, 250, 0.16);
+  --cm-blue-text: #a8c7fa;
+
+  --cm-green: #81c995;
+  --cm-green-bright: #34a853;
+  --cm-green-soft: rgba(129, 201, 149, 0.16);
+  --cm-green-text: #81c995;
+
+  --cm-red: #f28b82;
+  --cm-red-hover: #f6aea9;
+  --cm-red-soft: rgba(242, 139, 130, 0.16);
+  --cm-red-text: #f28b82;
+
+  --cm-yellow: #fdd663;
+  --cm-yellow-soft: rgba(253, 214, 99, 0.16);
+  --cm-purple: #c58af9;
+  --cm-purple-soft: rgba(197, 138, 249, 0.16);
+
+  /* Colab palette — dark */
+  --colab-border-color: #444746;
+  --colab-bold-border-color: #8e918f;
+  --colab-soft-border-color: rgba(68, 71, 70, 0.5);
+  --colab-primary-surface-color: #282a2c;
+  --colab-surface-container-color: #1e1f20;
+  --colab-surface-container-low-color: #131314;
+  --colab-primary-text-color: #e3e3e3;
+  --colab-secondary-text-color: #c4c7c5;
+  --colab-secondary-container-color: #004a77;
+  --colab-on-secondary-container-color: #c2e7ff;
+  --colab-primary-color: #a8c7fa;
+  --colab-on-primary-color: #062e6f;
+  --colab-primary-container-color: #0842a0;
+  --colab-inverse-primary-color: #0b57d0;
+  --colab-inverse-surface-color: #e3e3e3;
+  --colab-inverse-on-surface-color: #303030;
+  --colab-highlighted-surface-color: rgba(227, 227, 227, 0.08);
+  --colab-logo-dark: #e8710a;
+  --colab-logo-light: #f9ab00;
+
+  /* Surfaces — dark */
+  --cm-bg: #282a2c;
+  --cm-bg-alt: #131314;
+  --cm-surface: #282a2c;
+  --cm-surface-2: #303134;
+  --cm-surface-3: #3c4043;
+  --cm-header-bg: #131314;
+  --cm-elevated: #2d2e30;
+  --cm-border: #444746;
+  --cm-border-soft: rgba(68, 71, 70, 0.5);
+  --cm-border-strong: #8e918f;
+  --cm-divider: #333537;
+
+  --cm-text: #e3e3e3;
+  --cm-text-2: #c4c7c5;
+  --cm-text-3: #8e918f;
+  --cm-text-inverse: #062e6f;
+
+  --cm-hover: rgba(227, 227, 227, 0.08);
+  --cm-active: rgba(227, 227, 227, 0.14);
+  --cm-selected: rgba(168, 199, 250, 0.14);
+  --cm-backdrop: rgba(0, 0, 0, 0.62);
+  --cm-ring: rgba(168, 199, 250, 0.45);
+
+  --cm-code-bg: #202124;
+  --cm-code-border: #444746;
+  --cm-output-bg: #282a2c;
+  --cm-scrollbar: #444746;
+  --cm-scrollbar-hover: #8e918f;
+
+  --cm-pill-connected-bg: rgba(129, 201, 149, 0.14);
+  --cm-pill-connected-text: #81c995;
+  --cm-pill-connected-border: rgba(129, 201, 149, 0.28);
+  --cm-pill-busy-bg: rgba(253, 214, 99, 0.14);
+  --cm-pill-busy-text: #fdd663;
+  --cm-pill-busy-border: rgba(253, 214, 99, 0.28);
+  --cm-pill-off-bg: #a8c7fa;
+  --cm-pill-off-text: #202124;
+
+  --cm-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 3px 1px rgba(0, 0, 0, 0.3);
+  --cm-shadow-2: 0 4px 8px 3px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --cm-shadow-3: 0 10px 28px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --cm-shadow-header: 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Shared thin scrollbars inside Colab Mode surfaces */
+.colab-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cm-scrollbar) transparent;
+}
+.colab-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.colab-scroll::-webkit-scrollbar-thumb {
+  background: var(--cm-scrollbar);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.colab-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--cm-scrollbar-hover);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.colab-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Visually hidden helper */
+.colab-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Icons inherit colour and never shrink inside flex rows */
+.colab-icon {
+  display: inline-block;
+  flex: 0 0 auto;
+  vertical-align: middle;
+  pointer-events: none;
+}
+
+/* Keyboard key caps used in menus, palette and shortcut sheets */
+.colab-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px solid var(--cm-border);
+  background: var(--cm-bg-alt);
+  color: var(--cm-text-2);
+  font-family: var(--cm-font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --cm-fast: 0ms;
+    --cm-med: 0ms;
+  }
+}

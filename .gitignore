@@ -1,0 +1,15 @@
+# Build output (run `python3 tools/package.py`; attach the zip to a GitHub Release)
+/dist/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Node (if used for local tooling)
+node_modules/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*~

@@ -1,0 +1,210 @@
+/*
+ * Colab Mode for Kaggle — options page
+ *
+ * Copyright (C) 2026 Colab Mode for Kaggle contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+body.cm-options-body {
+  min-height: 100vh;
+  background: var(--cm-bg-alt);
+  color: var(--cm-text);
+}
+
+.cm-opts {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+}
+
+.cm-opts-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.cm-opts-logo {
+  width: 44px;
+  height: 44px;
+}
+
+.cm-opts-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cm-opts-title {
+  margin: 0;
+  font-family: var(--cm-font-display);
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--cm-text);
+}
+
+.cm-opts-subtitle {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--cm-text-2);
+}
+
+.cm-opts-saved {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 11px;
+  border-radius: var(--cm-radius-pill);
+  background: var(--cm-surface-2);
+  color: var(--cm-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background var(--cm-fast) var(--cm-ease), color var(--cm-fast) var(--cm-ease);
+}
+
+.cm-opts-saved.is-visible {
+  background: var(--cm-green-soft);
+  color: var(--cm-green-text);
+}
+
+.cm-opts-saved.is-error {
+  background: var(--cm-red-soft);
+  color: var(--cm-red-text);
+}
+
+.cm-opts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.cm-opts-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.cm-opts-full {
+  margin-top: 16px;
+}
+
+.cm-opts .cm-card-body {
+  gap: 13px;
+}
+
+.cm-opts .cm-row-divider {
+  margin: 0;
+}
+
+.cm-opts code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--cm-surface-2);
+  color: var(--cm-text);
+  font-family: var(--cm-font-mono);
+  font-size: 11.5px;
+}
+
+.cm-css-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cm-css-tools .cm-note {
+  flex: 1 1 auto;
+  min-width: 140px;
+}
+
+.cm-danger-zone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 2px 0;
+}
+
+.cm-danger-zone .cm-row-text {
+  flex: 1 1 320px;
+}
+
+.cm-danger-zone .cm-row-desc {
+  margin-top: 3px;
+  font-size: 12.5px;
+}
+
+.cm-opts-full .cm-shortcuts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 26px;
+}
+
+.cm-opts-footer {
+  margin-top: 26px;
+  text-align: center;
+  color: var(--cm-text-3);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.cm-opts-footer p {
+  margin: 0 0 4px;
+}
+
+.cm-opts-footer p:last-child {
+  margin-bottom: 0;
+  font-size: 11.5px;
+}
+
+@media (max-width: 860px) {
+  .cm-opts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cm-opts-full .cm-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .cm-opts {
+    padding: 20px 14px 36px;
+  }
+  .cm-opts-header {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+  }
+  .cm-opts-saved {
+    order: 3;
+    margin-left: 56px;
+  }
+  .cm-opts-title {
+    font-size: 20px;
+  }
+  .cm-opts-full .cm-shortcuts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cm-card-header {
+    padding: 14px 14px 4px;
+  }
+  .cm-card-body {
+    padding: 8px 14px 14px;
+  }
+  .cm-danger-zone .cm-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-opts-saved {
+    transition: none;
+  }
+}
